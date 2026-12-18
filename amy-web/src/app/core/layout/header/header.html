@@ -1,0 +1,58 @@
+<!-- Layout from the mockups: menu on the left, AMY centered, account + bag on the right. -->
+<header class="header" [class.header--overlay]="overlay()" [class.header--solid]="overlay() && (scrolled() || menuOpen())">
+  @if (overlay()) {
+    <p class="announce">
+      <span>Made to order by independent ateliers</span>
+      <span class="announce__dot" aria-hidden="true"></span>
+      <span class="announce__more">White-glove delivery across Tunisia</span>
+    </p>
+  }
+  <div class="header__inner">
+    <button type="button" class="menu-toggle" (click)="toggleMenu()"
+            [attr.aria-expanded]="menuOpen()" aria-controls="main-nav">
+      {{ menuOpen() ? 'Close' : 'Menu' }}
+    </button>
+
+    <nav id="main-nav" class="nav nav--main" [class.nav--open]="menuOpen()" aria-label="Main">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="is-active" (click)="closeMenu()">{{ link.label }}</a>
+      }
+      <!-- On phones the account link lives in this menu (no room next to the bag) -->
+      @if (auth.state() === 'ready') {
+        <a class="phone-only" [routerLink]="accountLink()" (click)="closeMenu()">My account</a>
+      } @else if (auth.state() === 'signed-out' || auth.state() === 'error') {
+        <a class="phone-only" routerLink="/login" (click)="closeMenu()">Sign in</a>
+      }
+    </nav>
+
+    <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="Amy, home">
+      <span class="brand__word">AMY</span>
+      <span class="brand__sub" aria-hidden="true">Maison de design</span>
+    </a>
+
+    <nav class="nav nav--account" aria-label="Account">
+      @switch (auth.state()) {
+        @case ('ready') {
+          <app-bell />
+          @if (auth.isClient()) {
+            <a routerLink="/favorites" routerLinkActive="is-active" class="hide-small">Favorites</a>
+          }
+          <a [routerLink]="accountLink()" routerLinkActive="is-active" class="hide-phone">{{ firstName() }}</a>
+        }
+        @case ('needs-registration') {
+          <a routerLink="/welcome" class="hide-phone">Finish sign-up</a>
+        }
+        @case ('loading') {
+          <span aria-hidden="true"></span>
+        }
+        @default {
+          <a routerLink="/login" routerLinkActive="is-active" class="hide-phone">Account</a>
+        }
+      }
+      <!-- The bag is for clients (and visitors, who are asked to sign in) -->
+      @if (auth.canShop()) {
+        <a routerLink="/cart" routerLinkActive="is-active">Bag ({{ cart.count() }})</a>
+      }
+    </nav>
+  </div>
+</header>

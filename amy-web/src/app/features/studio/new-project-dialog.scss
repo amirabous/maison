@@ -1,0 +1,91 @@
+// From the NewProject mockup.
+@use 'tokens' as t;
+
+.np {
+  width: calc(100% - 32px);
+  max-width: 760px;
+  margin: 64px auto auto;
+  padding: 0;
+  border: 0;
+  background: t.$bone;
+  color: t.$ink;
+  &::backdrop { background: rgba(14, 13, 12, 0.72); }
+  @media (max-width: 600px) { margin-top: 16px; }
+}
+
+.np__box {
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  @media (max-width: 600px) { padding: 28px 20px; gap: 28px; }
+}
+
+.label {
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+}
+.small { font-size: 12px; }
+
+.np__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.np__titles { display: flex; flex-direction: column; gap: 12px; }
+.np__title { font-size: clamp(40px, 6vw, 56px); line-height: 0.95; }
+.np__close { width: t.$touch-target; height: t.$touch-target; border: 0; background: none; font-size: 26px; cursor: pointer; }
+
+.group { margin: 0; padding: 0; border: 0; legend { padding-bottom: 14px; } }
+.rooms { display: flex; gap: 8px; flex-wrap: wrap; }
+.room {
+  min-height: t.$touch-target;
+  padding: 0 18px;
+  border: 1px solid t.$line-strong;
+  background: transparent;
+  font: t.$weight-light 14px t.$font-body;
+  color: t.$ink;
+  cursor: pointer;
+  &.is-on { background: t.$ink; border-color: t.$ink; color: t.$bone; }
+}
+
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+.style {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: t.$weight-light 14px t.$font-body;
+  color: t.$ink;
+  text-align: left;
+  cursor: pointer;
+  &.is-on .style__img { outline: 1px solid t.$ink; outline-offset: 3px; }
+}
+.style__img { display: block; height: 96px; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px 40px; }
+
+.photo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border: 1px dashed t.$line-strong;
+  flex-wrap: wrap;
+}
+.photo__icon { font-size: 24px; }
+.photo__thumb { width: 72px; height: 72px; object-fit: cover; }
+label.photo__btn { cursor: pointer; }
+.photo__text { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.photo__btn { margin-left: auto; min-height: t.$touch-target; padding: 0 20px; &:disabled { opacity: 0.4; cursor: default; } }
+
+.np__error { font-size: 13px; color: t.$danger; }
+.np__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 28px;
+  border-top: 1px solid t.$line;
+}

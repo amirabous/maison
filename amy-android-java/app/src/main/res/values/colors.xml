@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The AMY design tokens — the same values as amy-web/src/styles/_tokens.scss. -->
+<resources>
+    <color name="bone">#ECE8E1</color>
+    <color name="paper">#F4F1EC</color>
+    <color name="cream">#FFFAF0</color>
+    <color name="clay">#8D8170</color>
+    <color name="ink">#14120F</color>
+    <color name="night">#0E0D0C</color>
+    <color name="text_body">#4A443C</color>
+    <color name="text_muted">#6A6258</color>
+    <color name="success">#4F6B4A</color>
+    <color name="danger">#8A3B2F</color>
+    <color name="admin_gold">#C9A77A</color>
+    <color name="line_strong">#5914120F</color>
+    <color name="line">#2614120F</color>
+    <color name="line_soft">#1414120F</color>
+    <color name="field_line">#4D14120F</color>
+    <color name="bone_soft">#99ECE8E1</color>
+    <color name="bone_faint">#1FECE8E1</color>
+</resources>

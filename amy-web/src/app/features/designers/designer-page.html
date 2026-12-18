@@ -1,0 +1,177 @@
+<!-- Designer mockup -->
+@if (designer(); as d) {
+  <section class="hero">
+    @if (d.avatarUrl) {
+      <div class="hero__img"><img [src]="d.avatarUrl" [alt]="d.name" /></div>
+    } @else {
+      <div class="hero__img mood mood--{{ portrait() }}" [class.is-dark]="dark()">
+        <span class="hero__credit">Portrait — {{ d.name }} in the studio</span>
+      </div>
+    }
+    <div class="hero__info">
+      <nav class="label" aria-label="Breadcrumb"><a routerLink="/designers">Designers</a> — {{ d.designerProfile.city }}</nav>
+
+      <div class="hero__text">
+        <span class="label">Interior designer · {{ d.designerProfile.city }}</span>
+        <h1 class="display hero__name">{{ name().first }}<br /><span class="italic">{{ name().last }}</span></h1>
+        @if (d.designerProfile.tagline) {
+          <p class="display italic hero__tagline">{{ d.designerProfile.tagline }}</p>
+        }
+        <p class="hero__bio">{{ d.designerProfile.bio }}</p>
+      </div>
+
+      <div class="stats">
+        <div>
+          <span class="label">Rating</span>
+          <span class="display stats__big">{{ d.designerProfile.ratingCount ? d.designerProfile.ratingAvg.toFixed(1) : '—' }}</span>
+          <span class="stats__small">{{ d.designerProfile.ratingCount }} {{ d.designerProfile.ratingCount === 1 ? 'review' : 'reviews' }}</span>
+        </div>
+        <div>
+          <span class="label">Practice</span>
+          @if (d.designerProfile.yearsOfPractice) {
+            <span class="display stats__big">{{ d.designerProfile.yearsOfPractice }} yrs</span>
+          } @else {
+            <span class="display stats__big">{{ d.designerProfile.portfolio.length }}</span>
+          }
+          <span class="stats__small">{{ d.designerProfile.studioName || 'projects shown' }}</span>
+        </div>
+        <div>
+          <span class="label">From</span>
+          <span class="display stats__big">{{ rate() ? rate() / 100 : '—' }}</span>
+          <span class="stats__small">TND per hour</span>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <div class="chips">
+          @for (s of d.designerProfile.specialties; track s) {
+            <span class="label chip">{{ s }}</span>
+          }
+        </div>
+        @if (canBook()) {
+          <button type="button" class="fav" [attr.aria-pressed]="favorite()" (click)="toggleFavorite()">
+            {{ favorite() ? '♥ In your favorites' : '♡ Keep in favorites' }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (work().length) {
+    <section class="work">
+      <div class="work__head">
+        <h2 class="display work__title">Selected<br /><span class="italic">work</span></h2>
+        <span class="label">{{ work().length }} {{ work().length === 1 ? 'project' : 'projects' }}</span>
+      </div>
+      <div class="work__grid">
+        @for (w of work(); track w.id) {
+          <figure class="piece" [class.piece--big]="w.big" [class.piece--offset]="w.offset">
+            @if (w.image) {
+              <img class="piece__img" [src]="w.image" [alt]="w.title" />
+            } @else {
+              <div class="piece__img mood mood--{{ w.mood }}"></div>
+            }
+            <figcaption>
+              <span class="piece__line"><span class="display piece__title">{{ w.title }}</span><span class="label">{{ w.year }}</span></span>
+              <span class="piece__meta">{{ w.meta }}</span>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="book" id="book">
+    <div class="book__inner">
+      <div class="book__text">
+        <span class="label label--light">A first conversation</span>
+        <h2 class="display book__title">Request a<br /><span class="italic">consultation</span></h2>
+        <p class="book__intro">
+          We discuss your space, your budget and a direction. Link an Amy project and {{ name().first }} will study your
+          moodboard beforehand. Nothing is charged when you send a request.
+        </p>
+        @if (reviews().length) {
+          <div class="quotes">
+            @for (r of reviews(); track r._id) {
+              <blockquote class="quote">
+                <p class="display italic">“{{ r.comment }}”</p>
+                <span class="label label--light">{{ reviewer(r) }} — completed consultation</span>
+              </blockquote>
+            }
+          </div>
+        }
+      </div>
+
+      @if (canBook()) {
+        <form class="book__form" [formGroup]="form" (ngSubmit)="book()" novalidate>
+          <fieldset class="group">
+            <legend class="label label--light">Format</legend>
+            <div class="modes">
+              <label class="mode" [class.is-on]="form.controls.mode.value === 'video'" [hidden]="d.designerProfile.formats === 'in_person'">
+                <input type="radio" formControlName="mode" value="video" /> Online
+              </label>
+              <label class="mode" [class.is-on]="form.controls.mode.value === 'in_person'" [hidden]="d.designerProfile.formats === 'video'">
+                <input type="radio" formControlName="mode" value="in_person" /> At home
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="group">
+            <span class="label label--light">Date</span>
+            <input class="dfield" type="date" formControlName="date" [min]="tomorrow" />
+          </label>
+
+          <fieldset class="group">
+            <legend class="label label--light">Time</legend>
+            <div class="slots">
+              @for (s of slots; track s) {
+                <button type="button" class="slot" [class.is-on]="form.controls.time.value === s"
+                        [attr.aria-pressed]="form.controls.time.value === s" (click)="form.controls.time.setValue(s)">{{ s }}</button>
+              }
+            </div>
+          </fieldset>
+
+          <label class="group">
+            <span class="label label--light">Duration</span>
+            <select class="dfield" formControlName="duration">
+              @for (m of durations; track m) {
+                <option [ngValue]="m">{{ m }} minutes — {{ price(m) }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="group">
+            <span class="label label--light">Project</span>
+            <select class="dfield" formControlName="project">
+              @for (p of projects(); track p._id) {
+                <option [value]="p._id">{{ p.name }}{{ p.room ? ' — ' + p.room : '' }}</option>
+              }
+              <option value="">No project</option>
+            </select>
+          </label>
+
+          <label class="group">
+            <span class="label label--light">Message</span>
+            <textarea class="dfield dfield--area" formControlName="message" maxlength="2000"
+                      placeholder="What would you like to change?"></textarea>
+          </label>
+
+          @if (message(); as m) {
+            <p class="note" [class.note--error]="!m.ok" role="alert">{{ m.text }}</p>
+          }
+
+          <button type="submit" class="btn btn--light" [disabled]="busy()">{{ busy() ? 'Sending…' : 'Send request' }}</button>
+        </form>
+      } @else {
+        <p class="book__form book__only">Consultations are booked from a client account.</p>
+      }
+    </div>
+  </section>
+} @else if (notFound()) {
+  <section class="missing">
+    <h1 class="display">This designer is <span class="italic">not here</span></h1>
+    <a class="line" routerLink="/designers">See all designers</a>
+  </section>
+} @else {
+  <p class="missing muted" aria-live="polite">Loading…</p>
+}

@@ -1,0 +1,115 @@
+// From the Account mockup.
+@use 'tokens' as t;
+
+.account {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding: 72px t.$gutter-phone 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 64px;
+  align-items: flex-start;
+
+  @include t.tablet-up { padding-inline: t.$gutter-desktop; }
+}
+
+// ── Main column ──────────────────────────────────────────────────────────────
+.account__main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; }
+.account__title { margin-bottom: 16px; font-size: clamp(56px, 7vw, 80px); line-height: 0.9; }
+.account__since { margin-bottom: 48px; font-size: 14px; color: t.$text-muted; overflow-wrap: anywhere; }
+
+.account__notice {
+  margin-bottom: 40px;
+  padding: 18px 20px;
+  border-left: 2px solid t.$ink;
+  background: t.$paper;
+  font-size: 14px;
+  line-height: 1.7;
+
+  a { margin-left: 8px; }
+
+  &--danger { border-color: t.$danger; color: t.$danger; }
+}
+
+// One section = title on the left, content on the right, a strong line on top
+.sec {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 32px 64px;
+  padding: 40px 0;
+  border-top: 1px solid t.$line-strong;
+
+  &--danger {
+    border-top-color: rgba(138, 59, 47, 0.5);
+    h2 { color: t.$danger; }
+  }
+}
+
+.sec__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  h2 { font-size: 30px; }
+  span { font-size: 13px; line-height: 1.7; color: t.$text-muted; }
+}
+
+.sec__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 28px 32px;
+}
+
+.sec__wide { grid-column: 1 / -1; }
+.sec__text { font-size: 14px; line-height: 1.8; color: t.$text-body; }
+.sec__hint { font-size: 12px; color: t.$text-muted; &.ok { color: t.$success; } }
+.sec__message { font-size: 13px; color: t.$danger; &.ok { color: t.$success; } }
+
+.field__input[readonly] { color: t.$text-muted; }
+
+.sec__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.sec__add {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed t.$line-strong;
+  background: none;
+  font: t.$weight-regular 10px t.$font-body;
+  letter-spacing: t.$caps-spacing;
+  text-transform: uppercase;
+  color: t.$ink;
+
+  small { color: t.$text-muted; letter-spacing: 0.2em; font-size: 9px; }
+  &:disabled { cursor: not-allowed; opacity: 0.7; }
+}
+
+.sec__prefs {
+  display: flex;
+  flex-direction: column;
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 56px;
+    border-bottom: 1px solid rgba(20, 18, 15, 0.1);
+    font-size: 15px;
+  }
+
+  input { width: 18px; height: 18px; accent-color: t.$ink; }
+  .sec__hint { padding-top: 12px; }
+}
+
+.sec__close { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.sec__confirm { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 420px; }
+.sec__password { border: 1px solid rgba(20, 18, 15, 0.3); padding: 0 14px; }
+.sec__actions { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -1,0 +1,34 @@
+@use 'tokens' as t;
+
+// ── "My photos": the client's own photo, cut out by the AI ──
+.cut { display: flex; flex-direction: column; gap: 16px; }
+.cut__check { display: flex; gap: 10px; align-items: center; font-size: 14px; cursor: pointer; input { width: 18px; height: 18px; accent-color: t.$ink; } }
+.cut__button { align-self: flex-start; cursor: pointer; &.is-busy { opacity: 0.6; cursor: progress; } &:focus-within { outline: 1px solid t.$ink; outline-offset: 3px; } }
+.cut__status { display: flex; flex-direction: column; gap: 8px; }
+.cut__bar {
+  position: relative; height: 3px; background: t.$line; overflow: hidden;
+  span { position: absolute; inset: 0 auto 0 0; background: t.$ink; transition: width 0.3s; }
+  span.is-moving { animation: cut-slide 1.2s ease-in-out infinite; }
+}
+@keyframes cut-slide { from { left: -60%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cut__bar span.is-moving { animation: none; } }
+.cut__error { color: t.$danger; }
+
+// A cut-out sits on the board with no frame: only the piece, with a soft shadow under it.
+.item--cutout { box-shadow: none; background: transparent; overflow: visible; &.is-selected { outline-style: dashed; } }
+.item__cutout { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(20, 18, 15, 0.28)); pointer-events: none; }
+
+// A shop piece shown cut out: the piece, its shadow, and the name and price under it.
+.item--furniture.item--cutout { padding: 0; .item__caption { padding: 6px 2px 0; } }
+.item__cutout--piece { flex: 1 1 auto; min-height: 0; height: auto; }
+.item__busy {
+  position: absolute; inset: auto 8px 8px 8px; padding: 6px 10px; background: rgba(236, 232, 225, 0.94);
+  font-size: 11px; letter-spacing: 0.05em; text-align: center; animation: cut-pulse 1.4s ease-in-out infinite;
+}
+@keyframes cut-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .item__busy { animation: none; } }
+.cut-error {
+  position: sticky; top: 8px; z-index: 5; margin: 0 0 12px; padding: 10px 14px; display: flex; gap: 12px; justify-content: space-between;
+  border-left: 2px solid t.$danger; background: t.$bone; color: t.$danger; font-size: 13px;
+  button { border: 0; background: none; color: inherit; cursor: pointer; }
+}

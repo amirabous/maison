@@ -1,0 +1,226 @@
+<!-- Product mockup -->
+@if (product(); as p) {
+  <section class="piece">
+    <div class="gallery">
+      @if (p.imageUrls.length) {
+        @for (url of p.imageUrls; track url) {
+          <img [src]="url" [alt]="p.name" class="gallery__main" />
+        }
+      } @else {
+        <div class="gallery__main mood mood--{{ mood() }}"><span class="credit">Photograph — {{ p.name }}, three-quarter view</span></div>
+        <div class="gallery__pair">
+          <div class="mood mood--stone"><span class="credit">{{ p.material || 'Material' }}, macro</span></div>
+          <div class="mood mood--walnut"><span class="credit credit--light">Detail</span></div>
+        </div>
+        <div class="gallery__room mood mood--salon"><span class="credit credit--light">In situ</span></div>
+      }
+    </div>
+
+    <div class="info">
+      <nav aria-label="Breadcrumb" class="label">
+        <a routerLink="/shop">Collections</a> —
+        <a routerLink="/shop" [queryParams]="{ category: p.category.slug }">{{ p.category.name }}</a>
+      </nav>
+
+      <div class="info__head">
+        <a class="label info__atelier" [routerLink]="['/ateliers', p.atelier._id]">
+          @if (p.atelier.avatarUrl) { <img class="info__logo" [src]="p.atelier.avatarUrl" alt="" /> }
+          {{ atelierName() }}
+        </a>
+        <h1 class="display info__title">{{ nameParts().first }}<br /><span class="italic">{{ nameParts().rest }}</span></h1>
+      </div>
+
+      <div class="info__price">
+        <span class="display">{{ p.priceCents | price: p.currency }}</span>
+        @if (p.ratingCount) {
+          <a [routerLink]="[]" fragment="reviews">{{ p.ratingAvg.toFixed(1) }} — {{ p.ratingCount }} {{ p.ratingCount === 1 ? 'review' : 'reviews' }}</a>
+        } @else {
+          <span class="muted">No reviews yet</span>
+        }
+      </div>
+      @if (deliveryLine()) {
+        <p class="info__delivery"><span class="info__truck" aria-hidden="true">✦</span>{{ deliveryLine() }}</p>
+      }
+
+      <button type="button" class="see3d" (click)="show3d()">
+        <span class="see3d__cube" aria-hidden="true"></span>
+        <span><strong>See it in 3D</strong> · at its real size</span>
+      </button>
+
+      <p class="info__text">{{ p.description }}</p>
+
+      @if (p.stock > 0) {
+        <div class="qty-row">
+          <span class="label">Quantity</span>
+          <div class="qty">
+            <button type="button" (click)="changeQuantity(-1)" [disabled]="quantity() <= 1" aria-label="One less">−</button>
+            <span aria-live="polite">{{ quantity() }}</span>
+            <button type="button" (click)="changeQuantity(1)" [disabled]="quantity() >= p.stock" aria-label="One more">+</button>
+          </div>
+        </div>
+      }
+
+      <div class="actions">
+        @if (!auth.canShop()) {
+          <p class="message">Buying and saving pieces is for client accounts.</p>
+        } @else {
+        <button type="button" class="btn btn--tall" (click)="addToBag()" [disabled]="busy() || p.stock === 0">
+          {{ p.stock === 0 ? 'Sold out' : busy() ? 'Adding…' : 'Add to bag' }}
+        </button>
+        @if (message(); as m) {
+          <p class="message" [class.ok]="m.ok" [attr.role]="m.ok ? 'status' : 'alert'">
+            {{ m.text }}
+            @if (m.ok) { <a routerLink="/cart">View my bag</a> }
+          </p>
+        }
+        <a class="btn btn--ghost btn--tall" routerLink="/projects">Add to a project</a>
+        <button type="button" class="line fav" (click)="toggleFavorite()" [attr.aria-pressed]="favorite()">
+          {{ favorite() ? 'Saved to favorites' : 'Save to favorites' }}
+        </button>
+        }
+      </div>
+
+      <span class="info__stock">
+        @if (p.stock === 0) {
+          Sold out for now
+        } @else if (p.stock <= 3) {
+          Only {{ p.stock }} left · made by {{ atelierName() }}
+        } @else {
+          In stock · made by {{ atelierName() }}
+        }
+      </span>
+
+      <div class="acc">
+        <button type="button" (click)="toggle('dimensions')" [attr.aria-expanded]="open() === 'dimensions'">
+          Dimensions<span aria-hidden="true">{{ open() === 'dimensions' ? '−' : '+' }}</span>
+        </button>
+        @if (open() === 'dimensions') {
+          <div class="acc__body">
+            @if (p.dimensionsCm?.width) { <div class="spec"><span>Width</span><span>{{ p.dimensionsCm?.width }} cm</span></div> }
+            @if (p.dimensionsCm?.depth) { <div class="spec"><span>Depth</span><span>{{ p.dimensionsCm?.depth }} cm</span></div> }
+            @if (p.dimensionsCm?.height) { <div class="spec"><span>Height</span><span>{{ p.dimensionsCm?.height }} cm</span></div> }
+            @if (!p.dimensionsCm?.width && !p.dimensionsCm?.height) { <p>Ask the atelier for the exact size.</p> }
+          </div>
+        }
+
+        <button type="button" (click)="toggle('materials')" [attr.aria-expanded]="open() === 'materials'">
+          Materials &amp; care<span aria-hidden="true">{{ open() === 'materials' ? '−' : '+' }}</span>
+        </button>
+        @if (open() === 'materials') {
+          <div class="acc__body">
+            @if (p.material) { <div class="spec"><span>Material</span><span>{{ p.material }}</span></div> }
+            @if (p.color) { <div class="spec"><span>Tone</span><span>{{ p.color }}</span></div> }
+            @if (p.style) { <div class="spec"><span>Style</span><span>{{ p.style }}</span></div> }
+            <p>Dust with a soft dry cloth. Keep away from direct sun and heat.</p>
+          </div>
+        }
+
+        <button type="button" (click)="toggle('delivery')" [attr.aria-expanded]="open() === 'delivery'">
+          Delivery &amp; returns<span aria-hidden="true">{{ open() === 'delivery' ? '−' : '+' }}</span>
+        </button>
+        @if (open() === 'delivery') {
+          <div class="acc__body">
+            <p>Shipped by {{ atelierName() }}. You can follow each piece in your orders, and cancel free of charge until it leaves the workshop.</p>
+            @if (rates(); as r) {
+              <table class="rates">
+                <thead><tr><th></th>@for (z of r.zones; track z.key) { <th>{{ z.label }}</th> }</tr></thead>
+                <tbody>
+                  @for (m of r.methods; track m.key) {
+                    <tr>
+                      <th scope="row">{{ m.label }}<small>{{ m.days }}</small></th>
+                      @for (z of r.zones; track z.key) { <td>{{ rate(m, z.key) }}</td> }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <p class="rates__note">Standard and express are per atelier, since each atelier ships its own pieces. Standard delivery is free in Tunisia from {{ r.freeStandardFromCents | price }} of pieces. Gift wrapping, assembly, insurance and removal of old furniture can be added at checkout.</p>
+            }
+          </div>
+        }
+
+        <button type="button" class="acc__last" (click)="toggle('atelier')" [attr.aria-expanded]="open() === 'atelier'">
+          The atelier<span aria-hidden="true">{{ open() === 'atelier' ? '−' : '+' }}</span>
+        </button>
+        @if (open() === 'atelier') {
+          <div class="acc__body">
+            @if (p.atelier.avatarUrl) { <img class="acc__logo" [src]="p.atelier.avatarUrl" [alt]="atelierName() + ' logo'" /> }
+            <p>
+              <strong>{{ atelierName() }}</strong>
+              @if (p.atelier.atelierProfile?.city) { · {{ p.atelier.atelierProfile?.city }} }
+            </p>
+            @if (p.atelier.atelierProfile?.description) { <p>{{ p.atelier.atelierProfile?.description }}</p> }
+            <a [routerLink]="['/ateliers', p.atelier._id]">Visit {{ atelierName() }}</a>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="in-3d" class="in3d">
+    <div class="in3d__text">
+      <span class="label">In three dimensions</span>
+      <h2 class="display">Turn it,<br /><span class="italic">live with it</span></h2>
+      <p>Drawn at its real size in the corner of a room. Drag to walk around it, come closer and switch the light to the evening.</p>
+      <p class="in3d__note">A faithful sketch of the shape and size; the photos show the real piece.</p>
+    </div>
+    <app-piece-3d class="in3d__view" [product]="p" />
+  </section>
+
+  <section id="reviews" class="reviews">
+    <div class="reviews__inner">
+      <div class="reviews__score">
+        <span class="label label--light">From those who live with it</span>
+        @if (p.ratingCount) {
+          <span class="display reviews__big">{{ p.ratingAvg.toFixed(1) }}</span>
+          <span class="reviews__note">{{ p.ratingCount }} {{ p.ratingCount === 1 ? 'review' : 'reviews' }}, each from a client who received this piece.</span>
+        } @else {
+          <span class="display reviews__big">—</span>
+          <span class="reviews__note">No reviews yet. Only clients who received this piece can write one.</span>
+        }
+      </div>
+      <div class="reviews__list">
+        @for (r of reviews(); track r._id) {
+          <article>
+            <p class="display italic">“{{ r.comment || '★'.repeat(r.rating) }}”</p>
+            <span class="label label--light">{{ r.author?.name || 'A client' }} — {{ r.createdAt | date: 'MMMM y' }}</span>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (related().length) {
+    <section class="related">
+      <div class="related__head">
+        <h2 class="display">Complete<br /><span class="italic">the room</span></h2>
+        <a class="line" routerLink="/shop">View the collection</a>
+      </div>
+      <div class="related__grid">
+        @for (r of related(); track r._id) {
+          <app-product-card [product]="r" [height]="400" [showAtelier]="false" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (recent().length) {
+    <section class="related related--recent">
+      <div class="related__head">
+        <h2 class="display">Recently<br /><span class="italic">viewed</span></h2>
+      </div>
+      <div class="related__grid">
+        @for (r of recent(); track r._id) {
+          <app-product-card [product]="r" [height]="320" />
+        }
+      </div>
+    </section>
+  }
+} @else if (notFound()) {
+  <section class="missing">
+    <p class="label">Collections</p>
+    <h1 class="display">This piece is <span class="italic">no longer here</span></h1>
+    <a class="line" routerLink="/shop">Back to the collections</a>
+  </section>
+} @else {
+  <p class="loading" aria-live="polite">Loading…</p>
+}

@@ -1,0 +1,280 @@
+<!-- Cart mockup: bag and delivery on the left, dark summary on the right -->
+<header class="top">
+  <a routerLink="/shop" class="top__back">← Continue browsing</a>
+  <a routerLink="/" class="display top__logo">AMY</a>
+  <ol class="top__steps" aria-label="Checkout steps">
+    <li [class.is-current]="!pieceCount()">I · Bag</li>
+    <li [class.is-current]="pieceCount() > 0">II · Delivery</li>
+    <li>III · Confirmation</li>
+  </ol>
+</header>
+
+@if (loadError()) {
+  <section class="empty">
+    <h1 class="display">Your <span class="italic">bag</span></h1>
+    <p class="error" role="alert">{{ loadError() }}</p>
+  </section>
+} @else if (!cart()) {
+  <p class="empty muted" aria-live="polite">Loading your bag…</p>
+} @else if (!cart()!.items.length) {
+  <section class="empty">
+    <h1 class="display">Your bag is <span class="italic">empty</span></h1>
+    <p>Pieces you add from the collections wait for you here.</p>
+    <a class="btn" routerLink="/shop">Explore the collections</a>
+  </section>
+} @else {
+  @let c = cart()!;
+  <div class="layout">
+    <main class="main">
+      <section class="bag">
+        <h1 class="display bag__title">Your <span class="italic">bag</span></h1>
+
+        @for (g of groups(); track g.vendor) {
+          <div class="group">
+            <div class="group__head">
+              <span class="lab">Shipped by <span class="ink">{{ g.vendor }}</span></span>
+              <span class="muted small">Prepared by the atelier</span>
+            </div>
+
+            @for (line of g.lines; track line.productId) {
+              <div class="line-item" [class.is-busy]="lineBusy() === line.productId">
+                @if (line.product; as p) {
+                  @if (p.imageUrls[0]) {
+                    <img class="line-item__img" [src]="p.imageUrls[0]" [alt]="p.name" />
+                  } @else {
+                    <div class="line-item__img mood mood--{{ moodFor(p) }}"></div>
+                  }
+                  <div class="line-item__info">
+                    <a class="display line-item__name" [routerLink]="['/shop', p._id]">{{ p.name }}</a>
+                    <span class="body">{{ details(p) }}</span>
+                    @if (line.problem === 'unavailable') {
+                      <span class="error">No longer available — please remove it.</span>
+                    } @else if (line.problem === 'not_enough_stock') {
+                      <span class="error">Only {{ p.stock }} left — lower the quantity.</span>
+                    } @else {
+                      <span class="muted small">{{ p.stock <= 3 ? 'Only ' + p.stock + ' left' : 'In stock' }}</span>
+                    }
+                    <button type="button" class="remove" (click)="setQuantity(line, 0)">Remove</button>
+                  </div>
+                  <div class="qty">
+                    <button type="button" (click)="setQuantity(line, line.quantity - 1)" [disabled]="line.quantity <= 1 || !!lineBusy()"
+                            [attr.aria-label]="'One less ' + p.name">−</button>
+                    <span>{{ line.quantity }}</span>
+                    <button type="button" (click)="setQuantity(line, line.quantity + 1)" [disabled]="line.quantity >= p.stock || !!lineBusy()"
+                            [attr.aria-label]="'One more ' + p.name">+</button>
+                  </div>
+                  <div class="line-item__price">
+                    <span class="display">{{ line.lineTotalCents | price: p.currency }}</span>
+                    @if (line.quantity > 1) { <span class="muted small">{{ p.priceCents | price: p.currency }} each</span> }
+                  </div>
+                } @else {
+                  <div class="line-item__info">
+                    <span class="display line-item__name">A piece that is no longer sold</span>
+                    <button type="button" class="remove" (click)="setQuantity(line, 0)">Remove</button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="delivery" [formGroup]="form">
+        <h2 class="display">Delivery</h2>
+        <div class="delivery__grid">
+          <label class="field">
+            <span class="caption muted">First name</span>
+            <input class="field__input" formControlName="firstName" autocomplete="given-name" />
+          </label>
+          <label class="field">
+            <span class="caption muted">Last name</span>
+            <input class="field__input" formControlName="lastName" autocomplete="family-name" />
+          </label>
+          <label class="field wide">
+            <span class="caption muted">Address</span>
+            <input class="field__input" formControlName="line1" autocomplete="address-line1" />
+            @if (form.controls.line1.touched && form.controls.line1.invalid) {
+              <span class="field__error">Please enter the street and number</span>
+            }
+          </label>
+          <label class="field">
+            <span class="caption muted">Postal code</span>
+            <input class="field__input" formControlName="postalCode" autocomplete="postal-code" />
+          </label>
+          <label class="field">
+            <span class="caption muted">City</span>
+            <input class="field__input" formControlName="city" autocomplete="address-level2" />
+            @if (form.controls.city.touched && form.controls.city.invalid) {
+              <span class="field__error">Please enter the city</span>
+            }
+          </label>
+          <label class="field">
+            <span class="caption muted">Country</span>
+            <select class="field__input" formControlName="country" autocomplete="country-name">
+              @for (country of countries; track country) { <option>{{ country }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            <span class="caption muted">Phone</span>
+            <input class="field__input" type="tel" formControlName="phone" autocomplete="tel" placeholder="For the delivery team"
+                   [class.is-invalid]="form.controls.phone.touched && form.controls.phone.invalid" />
+            @if (form.controls.phone.touched && form.controls.phone.invalid) {
+              <span class="field__error">Required for the delivery</span>
+            }
+          </label>
+          <label class="field wide">
+            <span class="caption muted">Notes for the delivery team</span>
+            <input class="field__input" formControlName="line2" placeholder="Floor, lift, access code" />
+          </label>
+        </div>
+      </section>
+
+      <!-- How it arrives: method, time, extras (all priced by the server) -->
+      @if (options(); as o) {
+        <section class="arrive">
+          <div class="arrive__head">
+            <h2 class="display">How it <span class="italic">arrives</span></h2>
+            <span class="lab">Delivering to {{ o.zone }}</span>
+          </div>
+
+          <div class="methods" role="radiogroup" aria-label="Delivery method">
+            @for (m of o.methods; track m.key) {
+              <button type="button" class="method" role="radio" [attr.aria-checked]="method() === m.key"
+                      [class.is-on]="method() === m.key" [disabled]="!m.available" (click)="chooseMethod(m.key)">
+                <span class="method__top">
+                  <span class="method__dot" aria-hidden="true"></span>
+                  <span class="display method__name">{{ m.label }}</span>
+                  <span class="method__price">
+                    @if (!m.available) { Not offered here }
+                    @else if (m.priceCents === 0) { <span class="gold">Free</span> }
+                    @else { {{ m.priceCents | price }} }
+                  </span>
+                </span>
+                <span class="lab method__days">{{ m.days }}</span>
+                <span class="method__text">{{ m.description }}</span>
+              </button>
+            }
+          </div>
+          @if (o.zone === 'Tunisia' && c.totalCents < o.freeStandardFromCents) {
+            <p class="free-hint">
+              Add {{ o.freeStandardFromCents - c.totalCents | price }} more for free standard delivery.
+              <span class="free-bar"><span [style.width.%]="(c.totalCents / o.freeStandardFromCents) * 100"></span></span>
+            </p>
+          }
+
+          @if (method() !== 'pickup') {
+            <div class="slots">
+              <span class="lab">Preferred time</span>
+              <div class="chips" role="radiogroup" aria-label="Preferred delivery time">
+                @for (sl of o.slots; track sl.key) {
+                  <button type="button" class="chip" role="radio" [attr.aria-checked]="slot() === sl.key"
+                          [class.is-on]="slot() === sl.key" (click)="chooseSlot(sl.key)">{{ sl.label }}</button>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="extras">
+            <span class="lab">Finishing touches</span>
+            @for (x of extraChoices(); track x.key) {
+              <label class="extra" [class.is-on]="extras().has(x.key) || isIncluded(x)">
+                <input type="checkbox" [checked]="extras().has(x.key) || isIncluded(x)" [disabled]="isIncluded(x)"
+                       (change)="toggleExtra(x.key, $any($event.target).checked)" />
+                <span class="extra__box" aria-hidden="true"></span>
+                <span class="extra__body">
+                  <span class="extra__name">{{ x.label }}</span>
+                  <span class="extra__text">{{ x.description }}</span>
+                </span>
+                <span class="extra__price">
+                  @if (isIncluded(x)) { <span class="gold">Included</span> }
+                  @else { {{ x.priceCents | price }}@if (x.percent) { <small> · {{ x.percent }}%</small> } }
+                </span>
+              </label>
+              @if (x.key === 'gift_wrap' && extras().has('gift_wrap')) {
+                <label class="gift">
+                  <span class="caption muted">Your message on the card</span>
+                  <textarea rows="3" maxlength="300" [value]="giftMessage()" placeholder="For your new home — with love"
+                            (input)="giftMessage.set($any($event.target).value)" (blur)="refreshQuote()"></textarea>
+                  <span class="caption muted">{{ giftMessage().length }} / 300</span>
+                </label>
+              }
+            }
+          </div>
+        </section>
+      }
+    </main>
+
+    <aside class="summary" aria-label="Order summary">
+      <span class="lab lab--light">Summary</span>
+      @let q = quote();
+      <div class="summary__row"><span>{{ pieceCount() }} {{ pieceCount() === 1 ? 'piece' : 'pieces' }}</span><span>{{ c.totalCents | price: c.currency }}</span></div>
+      @if (q) {
+        <div class="summary__row">
+          <span>{{ q.methodLabel }}<small>{{ q.days }}</small></span>
+          <span>{{ q.deliveryCents ? (q.deliveryCents | price: c.currency) : 'Free' }}</span>
+        </div>
+        @for (x of q.extras; track x.key) {
+          <div class="summary__row summary__row--sub">
+            <span>{{ x.label }}</span><span>{{ x.included ? 'Included' : (x.priceCents | price: c.currency) }}</span>
+          </div>
+        }
+        @if (q.promo) {
+          <div class="summary__row summary__row--promo">
+            <span>{{ q.promo.code }}<small>{{ q.promo.label }}</small></span><span>− {{ q.discountCents | price: c.currency }}</span>
+          </div>
+        }
+      } @else {
+        <div class="summary__row"><span>Delivery</span><span>…</span></div>
+      }
+      <div class="summary__total" [class.is-busy]="quoting()">
+        <span class="lab lab--light">Total</span>
+        <span class="display">{{ (q?.totalCents ?? c.totalCents) | price: c.currency }}</span>
+      </div>
+
+      <!-- Promotion code -->
+      <div class="promo">
+        @if (promoCode() && q?.promo) {
+          <span class="promo__on">✦ {{ q!.promo!.code }} applied</span>
+          <button type="button" class="promo__link" (click)="removePromo()">Remove</button>
+        } @else {
+          <input class="promo__input" [value]="promoInput()" (input)="promoInput.set($any($event.target).value)"
+                 (keydown.enter)="applyPromo()" placeholder="Promotion code" aria-label="Promotion code" />
+          <button type="button" class="promo__link" (click)="applyPromo()" [disabled]="!promoInput().trim()">Apply</button>
+        }
+      </div>
+      @if (promoError()) { <p class="summary__error" role="alert">{{ promoError() }}</p> }
+      <p class="summary__small">Try AMY10, MAISON250 or WELCOME.</p>
+
+      <div class="summary__test">
+        <span class="lab lab--light">Payment — test mode</span>
+        <p>No card is charged in this version. Placing the order confirms it so the ateliers can begin.</p>
+        <label class="summary__check" [class.is-on]="simulateDecline()">
+          <input type="checkbox" [checked]="simulateDecline()" (change)="simulateDecline.set($any($event.target).checked)" />
+          Pretend the card is declined (to test)
+        </label>
+        @if (simulateDecline()) {
+          <p class="summary__warn">This box is ticked: the payment will be refused on purpose. Untick it to really place the order.</p>
+        }
+      </div>
+
+      @if (orderError()) {
+        <div id="order-error" class="summary__error summary__error--big" role="alert" tabindex="-1">
+          <strong>{{ declined() ? 'Payment refused' : 'The order was not placed' }}</strong>
+          <span>{{ orderError() }}</span>
+          @if (declined()) {
+            <button type="button" class="promo__link" (click)="simulateDecline.set(false); orderError.set(null)">Untick the test box</button>
+          }
+        </div>
+      }
+      @if (!c.canCheckout) {
+        <p class="summary__error">Some pieces in your bag are no longer available — remove them or lower the quantity to continue.</p>
+      }
+      <button type="button" class="btn btn--light btn--tall" (click)="placeOrder()" [disabled]="placing() || !c.canCheckout">
+        {{ placing() ? 'Placing your order…' : simulateDecline() ? 'Place order (test: will be declined)' : 'Place order' }}
+      </button>
+      <p class="summary__small">
+        Prices are confirmed again when you place the order. Standard and express are charged per atelier, since each atelier ships its own pieces; you can follow them in your orders.
+      </p>
+    </aside>
+  </div>
+}

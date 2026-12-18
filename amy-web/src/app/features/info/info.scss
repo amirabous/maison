@@ -1,0 +1,53 @@
+// Shared look of the help pages: Delivery, Returns, Contact.
+@use 'tokens' as t;
+
+:host { display: block; padding-bottom: 120px; }
+
+.wrap { @include t.container; }
+
+.label { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: t.$text-muted; }
+
+.intro {
+  @include t.container;
+  padding-top: 96px;
+  padding-bottom: 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid t.$line;
+  @media (max-width: 600px) { padding-top: 56px; }
+}
+.intro__left { display: flex; flex-direction: column; gap: 24px; }
+.intro__title { margin: 0; font-size: clamp(56px, 8vw, 120px); line-height: 0.92; }
+.intro__text { max-width: 420px; margin: 0; font-size: 15px; line-height: 1.8; color: t.$text-body; }
+
+// Help pages links, under the title
+.help-nav { @include t.container; display: flex; gap: 32px; flex-wrap: wrap; padding-top: 18px;
+  a { min-height: t.$touch-target; display: inline-flex; align-items: center; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: t.$text-muted; text-decoration: none; border-bottom: 1px solid transparent;
+    &:hover { color: t.$ink; } &.is-active { color: t.$ink; border-bottom-color: t.$ink; } } }
+
+.block {
+  @include t.container;
+  padding-top: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 48px;
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 56px; }
+}
+.block__head { display: flex; flex-direction: column; gap: 14px;
+  h2 { margin: 0; font-size: clamp(30px, 3vw, 42px); line-height: 1.05; }
+  p { margin: 0; font-size: 14px; line-height: 1.7; color: t.$text-muted; } }
+.block__body { display: flex; flex-direction: column; gap: 20px; min-width: 0; font-size: 15px; line-height: 1.8; color: t.$text-body;
+  p { margin: 0; } }
+
+.card { padding: 28px; background: t.$paper; border: 1px solid t.$line; }
+
+.steps-list { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px;
+  li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid t.$line;
+    &::before { content: '0' counter(s); font-family: t.$font-display; font-size: 26px; color: t.$gold; line-height: 1; }
+    strong { display: block; margin-bottom: 4px; font-family: t.$font-display; font-size: 21px; font-weight: 400; color: t.$ink; } } }
+
+.notice { margin: 0; padding: 14px 18px; border-left: 2px solid t.$success; background: rgba(79, 107, 74, 0.08); font-size: 14px; color: t.$ink;
+  &--error { border-color: t.$danger; background: rgba(138, 59, 47, 0.07); } }

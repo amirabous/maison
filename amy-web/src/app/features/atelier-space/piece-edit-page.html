@@ -1,0 +1,129 @@
+<!-- PieceEdit mockup -->
+<app-space-shell title="Atelier" [links]="links()">
+  <a class="link link--muted" routerLink="/atelier/pieces">← All pieces</a>
+
+  @if (notFound()) {
+    <p class="empty">This piece is not in your collection.</p>
+  } @else {
+    <form class="section" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="head">
+        <div class="head__titles">
+          <span class="label">
+            @if (piece(); as p) {
+              {{ p.status === 'active' ? 'Published' : p.status === 'hidden' ? 'Hidden by Amy' : 'Draft' }} · last edited {{ p.updatedAt | date: 'd MMM' }}
+            } @else {
+              New piece
+            }
+          </span>
+          <h1 class="display title">{{ nameParts().first }} <span class="italic">{{ nameParts().rest }}</span></h1>
+        </div>
+        <div class="head__buttons">
+          @if (piece(); as p) {
+            @if (p.status === 'active') {
+              <a class="b b--ghost" [routerLink]="['/shop', p._id]">Preview</a>
+            }
+          }
+          <button type="submit" class="b" [disabled]="busy() || uploading()">{{ busy() ? 'Saving…' : uploading() ? 'Sending photos…' : 'Save' }}</button>
+        </div>
+      </div>
+
+      @if (message(); as m) {
+        <p class="notice" [class.notice--error]="!m.ok" role="status">{{ m.text }}</p>
+      }
+      @if (piece()?.status === 'hidden') {
+        <p class="notice notice--error">The Amy team has hidden this piece from the shop. Contact us to know why.</p>
+      }
+
+      <section class="form-section">
+        <div class="form-section__intro">
+          <h2 class="display">Photographs</h2>
+          <span>Clear photos on a plain background sell best. The original files are kept as they are. Press Save after adding them.</span>
+        </div>
+        <div class="form-section__fields">
+          <app-photo-list class="wide" [(photos)]="photos" [max]="10" (busy)="uploading.set($event)" />
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section__intro"><h2 class="display">The piece</h2></div>
+        <div class="form-section__fields">
+          <label class="field">
+            <span class="label">Name</span>
+            <input class="field__input" formControlName="name" />
+            @if (form.controls.name.touched && form.controls.name.invalid) { <span class="field__error">Please name the piece</span> }
+          </label>
+          <label class="field">
+            <span class="label">Category</span>
+            <select class="field__input" formControlName="category">
+              <option value="" disabled>Choose…</option>
+              @for (c of categories(); track c._id) { <option [value]="c._id">{{ c.name }}</option> }
+            </select>
+            @if (form.controls.category.touched && form.controls.category.invalid) { <span class="field__error">Please choose a category</span> }
+          </label>
+          <label class="field">
+            <span class="label">Style</span>
+            <select class="field__input" formControlName="style">
+              <option value="">—</option>
+              @for (s of styles; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Tone</span>
+            <select class="field__input" formControlName="color">
+              <option value="">—</option>
+              @for (t of tones; track t.name) { <option [value]="t.name">{{ t.name }}</option> }
+            </select>
+          </label>
+          <label class="field wide">
+            <span class="label">Description</span>
+            <textarea class="field__input" rows="4" formControlName="description" maxlength="5000"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section__intro"><h2 class="display">Price &amp; stock</h2></div>
+        <div class="form-section__fields">
+          <label class="field">
+            <span class="label">Price (TND)</span>
+            <input class="field__input" formControlName="price" inputmode="decimal" />
+            @if (form.controls.price.touched && form.controls.price.invalid) { <span class="field__error">A number, e.g. 2480</span> }
+          </label>
+          <label class="field">
+            <span class="label">In stock</span>
+            <input class="field__input" formControlName="stock" inputmode="numeric" />
+            @if (form.controls.stock.touched && form.controls.stock.invalid) { <span class="field__error">A whole number</span> }
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section__intro"><h2 class="display">Dimensions &amp; materials</h2></div>
+        <div class="form-section__fields">
+          <label class="field"><span class="label">Width (cm)</span><input class="field__input" formControlName="width" inputmode="decimal" /></label>
+          <label class="field"><span class="label">Depth (cm)</span><input class="field__input" formControlName="depth" inputmode="decimal" /></label>
+          <label class="field"><span class="label">Height (cm)</span><input class="field__input" formControlName="height" inputmode="decimal" /></label>
+          <label class="field">
+            <span class="label">Main material</span>
+            <select class="field__input" formControlName="material">
+              <option value="">—</option>
+              @for (m of materials; track m) { <option [value]="m">{{ m }}</option> }
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section__intro"><h2 class="display">Status</h2><span>A draft stays hidden from the shop until you publish it.</span></div>
+        <div class="chips" role="radiogroup" aria-label="Status">
+          <label class="chip" [class.is-on]="form.controls.status.value === 'archived'">
+            <input type="radio" class="visually-hidden" formControlName="status" value="archived" /> Draft
+          </label>
+          <label class="chip" [class.is-on]="form.controls.status.value === 'active'">
+            <input type="radio" class="visually-hidden" formControlName="status" value="active" /> Published
+          </label>
+        </div>
+      </section>
+    </form>
+  }
+</app-space-shell>

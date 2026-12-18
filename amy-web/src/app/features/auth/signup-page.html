@@ -1,0 +1,88 @@
+<!-- From the Signup mockup -->
+<section class="auth">
+  <div class="auth__visual mood mood--salon">
+    <a routerLink="/" class="auth__logo">AMY</a>
+    <div class="auth__quote">
+      <p class="display">A home designed slowly, <span class="italic">with the people who make it.</span></p>
+      <span class="photo-credit">Photograph — evening light on a linen sofa</span>
+    </div>
+  </div>
+
+  <div class="auth__main">
+    <form class="auth__form auth__form--wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-auth-tabs active="signup" />
+      <h1 class="display auth__title">Welcome<br /><span class="italic">to the house</span></h1>
+
+      <app-role-picker [(role)]="role" />
+
+      @if (role() !== 'client') {
+        <p class="auth__note">
+          Professional accounts are reviewed by our team, usually within two working days.
+          You may complete your profile in the meantime.
+        </p>
+      }
+
+      <div class="auth__grid">
+        <label class="field">
+          <span class="caption muted">First name</span>
+          <input class="field__input" formControlName="firstName" autocomplete="given-name" />
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <span class="field__error">Please enter your first name</span>
+          }
+        </label>
+        <label class="field">
+          <span class="caption muted">Last name</span>
+          <input class="field__input" formControlName="lastName" autocomplete="family-name" />
+        </label>
+        <label class="field wide">
+          <span class="caption muted">Email</span>
+          <input class="field__input" type="email" formControlName="email" autocomplete="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field__error">Please enter a valid email</span>
+          }
+        </label>
+        <label class="field wide">
+          <span class="caption muted">Password</span>
+          <input class="field__input" type="password" formControlName="password" autocomplete="new-password"
+                 placeholder="At least 10 characters" />
+        </label>
+        @if (role() !== 'client') {
+          <label class="field">
+            <span class="caption muted">{{ role() === 'designer' ? 'Studio name' : 'Atelier or brand name' }}</span>
+            <input class="field__input" formControlName="businessName" autocomplete="organization" />
+          </label>
+          <label class="field">
+            <span class="caption muted">City</span>
+            <input class="field__input" formControlName="city" autocomplete="address-level2" />
+          </label>
+        }
+      </div>
+
+      <ul class="auth__rules" aria-label="Password rules">
+        @for (rule of rules(); track rule.label) {
+          <li [class.ok]="rule.ok">{{ rule.ok ? '✓ ' : '' }}{{ rule.label }}</li>
+        }
+      </ul>
+
+      <label class="auth__check auth__check--top">
+        <input type="checkbox" formControlName="terms" />
+        I accept the terms of use and the privacy policy.
+      </label>
+      @if (form.controls.terms.touched && form.controls.terms.invalid) {
+        <span class="field__error" style="margin-top: -24px">Please accept the terms to continue</span>
+      }
+
+      @if (error()) {
+        <p class="auth__alert" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn--tall" [disabled]="busy()">
+        {{ busy() ? 'Creating your account…' : 'Create my account' }}
+      </button>
+      <p class="auth__or caption">or</p>
+      <app-google-button label="Join with Google" [disabled]="busy()" (pressed)="google()" />
+
+      <p class="auth__footer">Already a member? <a routerLink="/login">Sign in</a></p>
+    </form>
+  </div>
+</section>

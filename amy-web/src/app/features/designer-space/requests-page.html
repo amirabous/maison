@@ -1,0 +1,96 @@
+<!-- Requests mockup -->
+<app-space-shell title="Designer studio" [links]="links()">
+  <h1 class="display title">Consultation <span class="italic">requests</span></h1>
+
+  <div class="tabs" role="tablist">
+    @for (t of tabs(); track t.id) {
+      <button type="button" class="tab" role="tab" [class.is-on]="tab() === t.id" [attr.aria-selected]="tab() === t.id"
+              (click)="choose(t.id)">{{ t.label }} · {{ t.count }}</button>
+    }
+  </div>
+
+  @if (all() === null) {
+    <p class="empty">Loading…</p>
+  } @else {
+    <div class="split">
+      <div class="list">
+        @for (a of list(); track a._id) {
+          <button type="button" class="list__item" [class.is-on]="chosen()?._id === a._id" (click)="pick(a)">
+            <span class="list__top"><span>{{ a.client.name }}</span><span class="badge" [attr.data-tone]="status[a.status].tone">{{ status[a.status].label }}</span></span>
+            <span class="small">{{ subject(a) }}</span>
+            <span class="small muted">{{ a.startsAt | date: 'd MMM, HH:mm' }} · {{ a.mode === 'video' ? 'video' : 'at home' }}</span>
+          </button>
+        } @empty {
+          <p class="empty">Nothing here.</p>
+        }
+      </div>
+
+      @if (chosen(); as a) {
+        <article class="detail">
+          <div class="head">
+            <div class="head__titles">
+              <span class="label">Request · {{ a.startsAt | date: 'd MMMM y' }}</span>
+              <h2 class="display subtitle">{{ a.client.name }}</h2>
+            </div>
+            <span class="badge" [attr.data-tone]="status[a.status].tone">{{ status[a.status].label }}</span>
+          </div>
+
+          <dl class="facts">
+            @for (f of facts(a); track f.k) {
+              <div><dt class="label">{{ f.k }}</dt><dd>{{ f.v }}</dd></div>
+            }
+          </dl>
+
+          <div class="note">
+            <span class="label">Their note</span>
+            <p>{{ a.message || 'No message.' }}</p>
+          </div>
+
+          @if (a.project; as p) {
+            @if (a.status === 'accepted' || a.status === 'completed') {
+              <a class="board" [routerLink]="['/studio', p._id]">
+                <span class="board__img mood mood--linen"></span>
+                <span class="board__text"><span>Linked board · “{{ p.name }}”</span><span class="small muted">Open it to see their pieces and budget (view only)</span></span>
+                <span aria-hidden="true">→</span>
+              </a>
+            } @else {
+              <div class="board board--locked">
+                <span class="board__img mood mood--linen"></span>
+                <span class="board__text"><span>Linked board · “{{ p.name }}”</span><span class="small muted">You can open it once you accept</span></span>
+              </div>
+            }
+          }
+
+          @if (a.status === 'requested' || a.status === 'accepted') {
+            <label class="field">
+              <span class="label">Message to the client (optional)</span>
+              <textarea class="field__input" rows="3" maxlength="1000" [value]="note()" (input)="note.set($any($event.target).value)"
+                        placeholder="Delighted — please measure the wall behind the bed if you can."></textarea>
+            </label>
+          } @else if (a.designerNote) {
+            <div class="note"><span class="label">Your message</span><p>{{ a.designerNote }}</p></div>
+          }
+
+          @if (message(); as m) {
+            <p class="notice" [class.notice--error]="!m.ok" role="status">{{ m.text }}</p>
+          }
+
+          @switch (a.status) {
+            @case ('requested') {
+              <div class="head__buttons">
+                <button type="button" class="b b--ghost" (click)="act(a, 'decline')" [disabled]="busy()">Decline</button>
+                <button type="button" class="b" (click)="act(a, 'accept')" [disabled]="busy()">Accept</button>
+              </div>
+            }
+            @case ('accepted') {
+              <div class="head__buttons">
+                <button type="button" class="b" (click)="act(a, 'complete')" [disabled]="busy()">Mark as completed</button>
+              </div>
+              <p class="small muted">Once the consultation has taken place, mark it as completed so the client can review it.</p>
+            }
+          }
+        </article>
+      }
+    </div>
+  }
+</app-space-shell>

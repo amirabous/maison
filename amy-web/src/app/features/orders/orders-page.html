@@ -1,0 +1,109 @@
+<!-- Orders mockup -->
+<div class="page">
+  <app-my-amy-menu />
+
+  <main class="main">
+    <h1 class="display title">Your <span class="italic">orders</span></h1>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    @if (orders(); as list) {
+      @for (o of list; track o._id) {
+        <article class="order" [class.is-closed]="o.status !== 'paid'">
+          <div class="order__head">
+            <div class="order__id">
+              <span class="display order__number">{{ number(o) }}</span>
+              <span class="muted small">
+                Placed {{ o.createdAt | date: 'd MMMM y' }} · {{ pieceCount(o) }} {{ pieceCount(o) === 1 ? 'piece' : 'pieces' }} ·
+                {{ o.totalCents | price: o.currency }}
+              </span>
+            </div>
+            <span class="status" [attr.data-status]="o.status">{{ statusLabel(o) }}</span>
+          </div>
+
+          @for (item of o.items; track item._id) {
+            <div class="shipment">
+              <div class="shipment__row">
+                @if (item.imageUrl) {
+                  <img class="shipment__img" [src]="item.imageUrl" alt="" />
+                } @else {
+                  <span class="shipment__img mood mood--linen"></span>
+                }
+                <div class="shipment__name">
+                  <a class="display" [routerLink]="['/shop', item.product]">{{ item.name }}{{ item.quantity > 1 ? ' × ' + item.quantity : '' }}</a>
+                  <span class="lab">{{ item.priceCents * item.quantity | price: o.currency }}</span>
+                </div>
+                @if (item.status === 'cancelled') {
+                  <span class="small danger">Cancelled</span>
+                } @else if (item.status === 'delivered') {
+                  @if (reviewed().has(item.product)) {
+                    <span class="small muted">Thank you for your review</span>
+                  } @else {
+                    <button type="button" class="line review-btn" (click)="review(item)">Write a review</button>
+                  }
+                }
+              </div>
+              @if (item.status !== 'cancelled') {
+                <ol class="steps" [attr.aria-label]="'Progress of ' + item.name">
+                  @for (step of steps(o, item); track step.label) {
+                    <li [class.is-done]="step.done">
+                      <span class="steps__bar"></span>
+                      <span class="lab">{{ step.label }}</span>
+                      <span class="small muted">{{ step.done && step.date ? (step.date | date: 'd MMM') : '' }}</span>
+                    </li>
+                  }
+                </ol>
+                @if (item.diary?.length) {
+                  <details class="diary" [open]="item.status !== 'delivered'">
+                    <summary>
+                      <span class="diary__live" aria-hidden="true"></span>
+                      <span class="lab">From the workshop</span>
+                      <span class="small muted">{{ item.diary!.length }} {{ item.diary!.length === 1 ? 'update' : 'updates' }} · your piece, being made by hand</span>
+                    </summary>
+                    <app-diary [entries]="item.diary" />
+                  </details>
+                } @else if (item.status === 'pending') {
+                  <p class="small muted diary__wait">The atelier will post photos here as your piece is being made.</p>
+                }
+              }
+            </div>
+          }
+
+          @if (o.delivery; as d) {
+            <div class="bill">
+              <span class="bill__how">
+                <span class="lab">{{ d.methodLabel }}</span>
+                <span class="small muted">{{ d.days }}@if (d.slot !== 'any' && d.method !== 'pickup') { · {{ d.slotLabel }} }@if (d.giftMessage) { · Gift card: “{{ d.giftMessage }}” }</span>
+              </span>
+              <span class="bill__lines small">
+                <span>Pieces {{ o.subtotalCents ?? 0 | price: o.currency }}</span>
+                <span>Delivery {{ o.deliveryCents ? (o.deliveryCents | price: o.currency) : 'free' }}</span>
+                @if (o.extrasCents) { <span>Extras {{ o.extrasCents | price: o.currency }}</span> }
+                @if (o.discountCents) { <span class="bill__promo">{{ d.promo?.code }} − {{ o.discountCents | price: o.currency }}</span> }
+              </span>
+            </div>
+          }
+
+          @if (canCancel(o)) {
+            <button type="button" class="cancel" (click)="cancel(o)" [disabled]="busy() === o._id">
+              {{ busy() === o._id ? 'Cancelling…' : 'Cancel this order' }}
+            </button>
+          }
+        </article>
+      } @empty {
+        <div class="empty">
+          <p>You have not ordered anything yet.</p>
+          <a class="line" routerLink="/shop">Explore the collections</a>
+        </div>
+      }
+    } @else if (!error()) {
+      <p class="muted" aria-live="polite">Loading your orders…</p>
+    }
+  </main>
+</div>
+
+@if (reviewing(); as target) {
+  <app-review-dialog [target]="target" (closed)="reviewClosed($event)" />
+}

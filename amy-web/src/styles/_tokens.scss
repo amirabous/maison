@@ -1,0 +1,98 @@
+// ---------------------------------------------------------------------------
+// AMY design tokens
+//
+// "Tokens" are the small, named decisions that make up the look of the site:
+// colors, fonts, spacing, breakpoints. Every value here comes straight from
+// the approved mockups, so the code and the designs stay identical.
+//
+// How to use them in a component's .scss file:
+//
+//     @use 'tokens' as t;
+//     .title { font-family: t.$font-display; color: t.$ink; }
+//
+// ('tokens' is found because angular.json lists src/styles in includePaths.)
+// ---------------------------------------------------------------------------
+
+// ── Colors ──────────────────────────────────────────────────────────────────
+// Light surfaces
+$bone: #ecdec6;        // main page background (warm beige)
+$paper: #f3e8d6;       // cards and panels that sit on the bone background
+$cream: #fffaf0;       // sticky notes on the moodboard
+
+// Dark surfaces
+$ink: #14120f;         // main text, buttons, borders
+$night: #0e0d0c;       // dark pages and dashboard side menus
+
+// Text shades
+$text-body: #4a443c;   // paragraphs
+$text-muted: #6a6258;  // labels, dates, secondary info
+
+// Meaning colors (always paired with words, never color alone)
+$success: #4f6b4a;     // delivered, confirmed, approved
+$danger: #8a3b2f;      // errors, low stock, delete
+$admin-gold: #c9a77a;  // admin counters and the "Administration" label
+
+// The same warm gold, used sparingly as the house accent: hairlines, numerals, ornaments.
+$gold: $admin-gold;
+$gold-soft: rgba(201, 167, 122, 0.45);
+$gold-faint: rgba(201, 167, 122, 0.22);
+
+// Thin lines are the ink color made transparent
+$line-strong: rgba(20, 18, 15, 0.35);
+$line: rgba(20, 18, 15, 0.15);
+$line-soft: rgba(20, 18, 15, 0.08);
+
+// ── Typography ──────────────────────────────────────────────────────────────
+// Bodoni Moda: elegant high-contrast serif for titles and prices
+// Jost: light, geometric sans-serif for everything else
+$font-display: 'Bodoni Moda', Didot, 'Times New Roman', serif;
+$font-body: 'Jost', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+
+$weight-light: 300;    // body text
+$weight-regular: 400;  // labels, buttons, titles
+
+// Slow, soft movement for every hover and reveal (feels "expensive")
+$ease-lux: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+// The small uppercase labels ("MY AMY", "BUDGET") are spaced very wide
+$caps-spacing: 0.3em;
+
+// ── Spacing (8px rhythm) ────────────────────────────────────────────────────
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 16px;
+$space-4: 24px;
+$space-5: 32px;
+$space-6: 48px;
+$space-7: 64px;
+$space-8: 96px;
+$space-9: 120px;
+
+// ── Layout ──────────────────────────────────────────────────────────────────
+$container-max: 1440px;
+$gutter-phone: 16px;   // side padding on phones
+$gutter-desktop: 48px; // side padding on larger screens
+$touch-target: 44px;   // minimum height of anything you can tap
+
+// ── Breakpoints ─────────────────────────────────────────────────────────────
+$bp-tablet: 768px;
+$bp-desktop: 1100px;
+
+@mixin tablet-up {
+  @media (min-width: $bp-tablet) { @content; }
+}
+
+@mixin desktop-up {
+  @media (min-width: $bp-desktop) { @content; }
+}
+
+// Centers content and adds the side padding: @include t.container;
+@mixin container {
+  width: 100%;
+  max-width: $container-max;
+  margin-inline: auto;
+  padding-inline: $gutter-phone;
+  box-sizing: border-box;
+
+  @include tablet-up { padding-inline: $gutter-desktop; }
+}

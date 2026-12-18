@@ -1,0 +1,105 @@
+<!-- Designers mockup -->
+<section class="intro">
+  <div class="intro__left">
+    <span class="label">The designers</span>
+    <h1 class="display intro__title">An expert <span class="italic">eye</span></h1>
+  </div>
+  <p class="intro__text">
+    Every designer on Amy is reviewed by our team. Compare their work, then request a first consultation online or at home.
+  </p>
+</section>
+
+<div class="bar">
+  <div class="bar__inner">
+    <label class="pick">
+      <span class="label">City</span>
+      <select [value]="selected().city" (change)="choose('city', $any($event.target).value)">
+        <option value="">All cities</option>
+        @for (c of cities; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </label>
+    <label class="pick">
+      <span class="label">Style</span>
+      <select [value]="selected().style" (change)="choose('style', $any($event.target).value)">
+        <option value="">All styles</option>
+        @for (s of styles; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </label>
+    <label class="pick">
+      <span class="label">Rate per hour</span>
+      <select [value]="selected().rate" (change)="choose('rate', $any($event.target).value)">
+        <option value="">Any rate</option>
+        @for (r of rates; track r) {
+          <option [value]="r">Up to {{ r }} TND</option>
+        }
+      </select>
+    </label>
+    <span class="count" aria-live="polite">
+      @if (!error() && (!loading() || designers().length)) {
+        {{ total() }} {{ total() === 1 ? 'designer' : 'designers' }}
+      }
+    </span>
+  </div>
+</div>
+
+<main class="list">
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @for (d of designers(); track d.id) {
+    @let n = name(d);
+    <article class="row">
+      @if (d.avatarUrl) {
+        <a class="row__portrait" [routerLink]="['/designers', d.id]" [attr.aria-label]="'View ' + d.name">
+          <img [src]="d.avatarUrl" alt="" />
+        </a>
+      } @else {
+        <a class="row__portrait mood mood--{{ portrait(d) }}" [routerLink]="['/designers', d.id]"
+           [attr.aria-label]="'View ' + d.name"></a>
+      }
+      <div class="row__info">
+        <span class="label">{{ d.designerProfile.city }} · {{ d.designerProfile.specialties.join(', ') }}</span>
+        <a class="display row__name" [routerLink]="['/designers', d.id]">{{ n.first }} <span class="italic">{{ n.last }}</span></a>
+        <p class="row__bio">{{ d.designerProfile.bio }}</p>
+        <div class="row__facts">
+          <span>{{ rating(d) }}</span>
+          <span>{{ rate(d) }}</span>
+          @if (d.designerProfile.studioName) {
+            <span>{{ d.designerProfile.studioName }}</span>
+          }
+        </div>
+      </div>
+      <div class="row__work">
+        @for (w of work(d); track w.id) {
+          @if (w.image) {
+            <img [src]="w.image" [alt]="w.title" />
+          } @else {
+            <span class="mood mood--{{ w.mood }}" [title]="w.title"></span>
+          }
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (loading()) {
+      <p class="muted state" aria-live="polite">Loading…</p>
+    } @else if (!error()) {
+      <div class="state">
+        <p>No designer matches these filters yet.</p>
+        <a class="line" routerLink="/designers">See all designers</a>
+      </div>
+    }
+  }
+
+  @if (designers().length < total()) {
+    <div class="more">
+      <button type="button" class="more__btn" (click)="load(page() + 1)" [disabled]="loading()">
+        {{ loading() ? 'Loading…' : 'Show more designers' }}
+      </button>
+    </div>
+  }
+</main>

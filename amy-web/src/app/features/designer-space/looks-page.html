@@ -1,0 +1,161 @@
+<!-- My looks: rooms published on Discover -->
+<app-space-shell title="Designer studio" [links]="links()">
+  <div class="head">
+    <div class="head__titles">
+      <span class="label">{{ published() }} on Discover · {{ (looks()?.length ?? 0) - published() }} hidden</span>
+      <h1 class="display title">Your <span class="italic">looks</span></h1>
+      <p class="small muted intro">A look is a finished room with the shop pieces in it. Clients buy the whole look in one click, or start their own project from it.</p>
+    </div>
+    <div class="head__buttons">
+      <a class="b b--ghost" routerLink="/discover">See Discover</a>
+      <button type="button" class="b" (click)="add()">Compose a look</button>
+    </div>
+  </div>
+
+  @if (message(); as m) {
+    <p class="notice" [class.notice--error]="!m.ok" role="status">{{ m.text }}</p>
+  }
+
+  @if (editing()) {
+    <form id="look-editor" class="card editor" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="head__titles">
+        <span class="label">{{ editing() === 'new' ? 'New look' : 'Editing' }}</span>
+        <h2 class="display subtitle">{{ form.controls.title.value || 'A room to recreate' }}</h2>
+      </div>
+
+      <section class="form-section">
+        <div class="form-section__intro"><h2 class="display">The room</h2><span>The first photo is the cover on Discover.</span></div>
+        <div class="form-section__fields">
+          <label class="field wide">
+            <span class="label">Title</span>
+            <input class="field__input" formControlName="title" placeholder="The quiet reading corner" />
+            @if (form.controls.title.touched && form.controls.title.invalid) { <span class="field__error">Please give the look a title</span> }
+          </label>
+          <label class="field">
+            <span class="label">Room</span>
+            <select class="field__input" formControlName="room">
+              <option value="">—</option>
+              @for (r of rooms; track r.value) { <option [value]="r.value">{{ r.label }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Style</span>
+            <select class="field__input" formControlName="style">
+              <option value="">—</option>
+              @for (s of styles; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </label>
+          <label class="field wide">
+            <span class="label">The story</span>
+            <textarea class="field__input" rows="4" formControlName="description" maxlength="5000" placeholder="What makes this room work: the light, the materials, the mood…"></textarea>
+          </label>
+          <app-photo-list class="wide" [(photos)]="photos" [max]="8" (busy)="uploading.set($event)" />
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section__intro">
+          <h2 class="display">The pieces</h2>
+          <span>Pick the shop pieces in this room. Their numbers on the photo follow this order.</span>
+        </div>
+        <div class="form-section__fields">
+          <div class="wide chosen">
+            @for (p of pieces(); track p._id; let i = $index, first = $first, last = $last) {
+              <div class="chosen__row">
+                <span class="chosen__n">{{ i + 1 }}</span>
+                @if (p.imageUrls[0]) { <img class="chosen__img" [src]="p.imageUrls[0]" alt="" /> } @else { <span class="chosen__img"></span> }
+                <span class="chosen__name">{{ p.name }}</span>
+                <span class="chosen__price">{{ p.priceCents | price: p.currency }}</span>
+                <span class="chosen__moves">
+                  <button type="button" (click)="move(i, -1)" [disabled]="first" [attr.aria-label]="'Move ' + p.name + ' up'">↑</button>
+                  <button type="button" (click)="move(i, 1)" [disabled]="last" [attr.aria-label]="'Move ' + p.name + ' down'">↓</button>
+                  <button type="button" (click)="togglePiece(p)" [attr.aria-label]="'Remove ' + p.name">✕</button>
+                </span>
+              </div>
+            } @empty {
+              <p class="small muted">No pieces yet — pick them below.</p>
+            }
+            @if (pieces().length) {
+              <div class="chosen__total"><span class="label">The look, complete</span><span class="display">{{ total() | price }}</span></div>
+            }
+          </div>
+
+          <label class="field wide">
+            <span class="label">Find pieces in the shop</span>
+            <input class="field__input" type="search" [value]="search()" (input)="onSearch($any($event.target).value)" placeholder="Bed, walnut, brass lamp…" />
+          </label>
+          <div class="wide picker" [class.is-loading]="searching()">
+            @for (p of results(); track p._id) {
+              <button type="button" class="pick" [class.is-in]="isIn(p)" (click)="togglePiece(p)" [attr.aria-pressed]="isIn(p)">
+                @if (p.imageUrls[0]) { <img [src]="p.imageUrls[0]" alt="" loading="lazy" /> } @else { <span class="pick__blank"></span> }
+                <span class="pick__mark" aria-hidden="true">{{ isIn(p) ? '✓' : '+' }}</span>
+                <span class="pick__name">{{ p.name }}</span>
+                <span class="pick__meta">{{ p.atelier.atelierProfile?.shopName || p.atelier.name }} · {{ p.priceCents | price: p.currency }}</span>
+              </button>
+            } @empty {
+              @if (!searching()) { <p class="small muted">Nothing found for “{{ search() }}”.</p> }
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="form-section__intro"><h2 class="display">Visibility</h2></div>
+        <div class="form-section__fields">
+          <label class="toggle wide">
+            <input type="checkbox" formControlName="visible" />
+            <span>Show it on Discover <span class="muted">— untick to keep it as a draft</span></span>
+          </label>
+        </div>
+      </section>
+
+      <div class="head__buttons">
+        <button type="button" class="b b--ghost" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="b" [disabled]="busy() || uploading()">
+          {{ busy() ? 'Saving…' : form.controls.visible.value ? 'Publish' : 'Save as draft' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (looks() === null) {
+    <p class="empty">Loading…</p>
+  } @else {
+    <div class="grid">
+      @for (look of looks(); track look._id) {
+        <article class="item look" [class.is-hidden]="look.status === 'hidden'">
+          <div class="look__media">
+            @if (look.imageUrls[0]) { <img class="item__img" [src]="look.imageUrls[0]" alt="" /> } @else { <span class="item__img mood mood--linen"></span> }
+            <span class="label label--small item__tag">{{ look.status === 'hidden' ? 'Hidden' : 'On Discover' }}</span>
+            @if (confirming() === look._id) {
+              <div class="look__ask">
+                <span>Remove “{{ look.title }}” from Discover for good?</span>
+                <button type="button" class="b b--small" (click)="remove(look)">Yes, remove</button>
+                <button type="button" class="link" (click)="confirming.set(null)">Cancel</button>
+              </div>
+            }
+          </div>
+          <span class="display item__title">{{ look.title }}</span>
+          <span class="small muted">{{ meta(look) }} · {{ piecesOf(look).length }} {{ piecesOf(look).length === 1 ? 'piece' : 'pieces' }}</span>
+          <div class="look__thumbs">
+            @for (p of piecesOf(look).slice(0, 5); track p._id) {
+              @if (p.imageUrls[0]) { <img [src]="p.imageUrls[0]" [alt]="p.name" [title]="p.name" /> }
+            }
+          </div>
+          <div class="item__actions">
+            <button type="button" class="link" (click)="edit(look)">Edit</button>
+            @if (look.status === 'hidden') {
+              <button type="button" class="link" (click)="setVisible(look, true)">Publish</button>
+            } @else {
+              <a class="link" [routerLink]="['/discover', look._id]">View</a>
+              <button type="button" class="link" (click)="setVisible(look, false)">Hide</button>
+            }
+            <button type="button" class="link link--danger" (click)="confirming.set(look._id)">Remove</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">No looks yet. Compose your first room: a photo, the story, and the pieces that make it.</p>
+      }
+    </div>
+  }
+</app-space-shell>

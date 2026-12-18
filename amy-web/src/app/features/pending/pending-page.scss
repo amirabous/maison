@@ -1,0 +1,153 @@
+// From the Pending mockup: a dark page with a soft warm glow in the top right.
+@use 'tokens' as t;
+
+$soft: rgba(236, 232, 225, 0.55);
+
+.pending {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse 40% 50% at 80% 10%, rgba(255, 224, 178, 0.12), rgba(0, 0, 0, 0) 70%), t.$night;
+  color: t.$bone;
+}
+
+.pending__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px t.$gutter-phone;
+  border-bottom: 1px solid rgba(236, 232, 225, 0.12);
+
+  @include t.tablet-up { padding: 24px t.$gutter-desktop; }
+}
+
+.pending__logo { font-size: 26px; letter-spacing: 0.5em; text-decoration: none; }
+
+.pending__signout {
+  min-height: t.$touch-target;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(236, 232, 225, 0.6);
+  cursor: pointer;
+
+  &:hover { color: #fff; }
+}
+
+.pending__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 110px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 80px;
+
+  @media (max-width: 600px) { padding: 64px t.$gutter-phone; gap: 56px; }
+}
+
+.pending__intro { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.pending__caption { color: $soft; }
+.pending__title { font-size: clamp(52px, 6vw, 88px); line-height: 0.94; }
+.pending__text { max-width: 460px; font-size: 16px; line-height: 1.9; color: rgba(236, 232, 225, 0.72); }
+.pending__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+// Outline button on dark backgrounds ("Browse Amy")
+.btn--outline-light {
+  border-color: t.$bone;
+  background: transparent;
+  color: t.$bone;
+
+  &:hover { background: t.$bone; color: t.$ink; }
+}
+
+.pending__steps {
+  flex: 1 1 300px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+
+  li {
+    display: flex;
+    gap: 20px;
+    padding: 24px 0;
+    border-top: 1px solid rgba(236, 232, 225, 0.15);
+
+    > div { display: flex; flex-direction: column; gap: 6px; }
+  }
+}
+
+.pending__dot {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin-top: 6px;
+  border: 1px solid t.$bone;
+  border-radius: 50%;
+
+  [data-state='done'] & { background: t.$bone; }
+}
+
+.pending__step-title {
+  font-size: 16px;
+
+  [data-state='later'] & { color: $soft; }
+}
+
+.pending__step-note { font-size: 13px; line-height: 1.6; color: $soft; }
+
+// ── Header tools: notices + sign out ──
+.pending__tools { display: flex; gap: 28px; align-items: center; }
+.pending__bell { color: rgba(236, 232, 225, 0.75); }
+
+// ── Verification: the proof ──
+.proof {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 110px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 80px;
+  border-top: 1px solid rgba(236, 232, 225, 0.12);
+  padding-top: 80px;
+
+  @media (max-width: 600px) { padding: 56px t.$gutter-phone 72px; }
+}
+.proof__intro { flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px; }
+.proof__title { font-size: clamp(40px, 5vw, 60px); line-height: 1; }
+.proof__needed {
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: $soft;
+  .is-ok { color: t.$bone; }
+}
+.proof__work { flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+.proof__note {
+  padding: 18px 20px; border-left: 2px solid rgba(236, 232, 225, 0.5); background: rgba(236, 232, 225, 0.06);
+  display: flex; flex-direction: column; gap: 8px; color: $soft;
+  p { color: t.$bone; font-size: 15px; line-height: 1.7; white-space: pre-line; }
+  &--ask { border-left-color: #c9a46a; }
+}
+.proof__add { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; .field { flex: 1 1 260px; } }
+.proof__input {
+  width: 100%; height: 48px; padding: 0 2px; border: 0; border-bottom: 1px solid rgba(236, 232, 225, 0.35);
+  background: transparent; color: t.$bone; font-size: 15px;
+  &:focus { outline: none; border-bottom-color: t.$bone; }
+  option { color: t.$ink; }
+}
+.proof__textarea { height: auto; min-height: 96px; padding: 12px; border: 1px solid rgba(236, 232, 225, 0.35); line-height: 1.7; resize: vertical; }
+.proof__file { cursor: pointer; &.is-busy { opacity: 0.6; cursor: progress; } &:focus-within { outline: 1px solid t.$bone; outline-offset: 3px; } }
+.proof__list {
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;
+  li { display: flex; align-items: center; gap: 20px; padding: 16px 0; border-top: 1px solid rgba(236, 232, 225, 0.15); }
+}
+.proof__doc { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; word-break: break-word; }
+.proof__link {
+  min-height: t.$touch-target; padding: 0; border: 0; background: none; color: $soft; font-size: 12px; letter-spacing: 0.2em;
+  text-transform: uppercase; cursor: pointer;
+  &:hover { color: #fff; }
+  &:disabled { opacity: 0.4; cursor: default; }
+}
+.proof__notice { font-size: 14px; color: #b9d0b2; &.is-error { color: #e7a99c; } }

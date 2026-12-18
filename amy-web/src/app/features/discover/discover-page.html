@@ -1,0 +1,73 @@
+<!-- Discover mockup -->
+<section class="intro">
+  <div class="intro__left">
+    <span class="label">Inspiration</span>
+    <h1 class="display intro__title">Discover</h1>
+  </div>
+  <p class="intro__text">
+    Rooms composed by our designers. Save the ones you love, shop the pieces in them, or bring a whole look into your project.
+  </p>
+</section>
+
+<div class="bar">
+  <div class="bar__inner">
+    <div class="tabs" role="tablist" aria-label="Rooms">
+      <button type="button" class="tab" role="tab" [attr.aria-selected]="room() === ''" [class.is-on]="room() === ''"
+              (click)="choose('room', '')">All rooms</button>
+      @for (r of rooms; track r.value) {
+        <button type="button" class="tab" role="tab" [attr.aria-selected]="room() === r.value" [class.is-on]="room() === r.value"
+                (click)="choose('room', r.value)">{{ r.label }}</button>
+      }
+    </div>
+    <label class="tab tab--select">
+      Style
+      <select [value]="style()" (change)="choose('style', $any($event.target).value)">
+        <option value="">All styles</option>
+        @for (s of styles; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </label>
+  </div>
+</div>
+
+<main class="wall">
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (looks(); as list) {
+    @if (list.length) {
+      @for (col of columns(); track $index) {
+        <div class="col">
+          @for (c of col; track c.look._id) {
+            <a class="look" [routerLink]="['/discover', c.look._id]">
+              <div class="look__img mood mood--{{ c.mood }}" [class.is-dark]="c.dark" [style.height.px]="c.height">
+                @if (c.look.imageUrls[0]) {
+                  <img [src]="c.look.imageUrls[0]" alt="" />
+                } @else {
+                  <span class="look__credit">Photograph</span>
+                }
+                @if (auth.canShop()) {
+                  <button type="button" class="look__save" [attr.aria-pressed]="saved().has(c.look._id)"
+                          (click)="toggleSave(c.look, $event)">{{ saved().has(c.look._id) ? '♥ Saved' : 'Save' }}</button>
+                }
+              </div>
+              <span class="label label--small">{{ tag(c.look) }}</span>
+              <span class="display look__title">{{ c.look.title }}</span>
+              @if (c.look.author) {
+                <span class="look__by">Composed by {{ c.look.author.name }}</span>
+              }
+            </a>
+          }
+        </div>
+      }
+    } @else if (!error()) {
+      <div class="empty">
+        <p>No room matches these filters yet.</p>
+        <a class="line" routerLink="/discover">See all rooms</a>
+      </div>
+    }
+  } @else {
+    <p class="muted" aria-live="polite">Loading…</p>
+  }
+</main>

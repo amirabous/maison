@@ -1,0 +1,135 @@
+// From the Orders mockup.
+@use 'tokens' as t;
+
+.page {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding: 72px t.$gutter-phone 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 64px;
+  align-items: flex-start;
+
+  @include t.tablet-up { padding-inline: t.$gutter-desktop; }
+}
+
+.main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+.title { font-size: clamp(56px, 7vw, 80px); line-height: 0.9; }
+.small { font-size: 13px; }
+.danger, .error { color: t.$danger; }
+
+.lab {
+  font-size: 9px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid t.$line-strong;
+}
+
+.order__head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+.order__id { display: flex; flex-direction: column; gap: 6px; }
+.order__number { font-size: 32px; }
+
+.status {
+  padding: 8px 12px;
+  border: 1px solid t.$ink;
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+
+  &[data-status='completed'] { border-color: transparent; color: t.$success; }
+  &[data-status='cancelled'] { border-color: transparent; color: t.$text-muted; }
+}
+
+.shipment {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 28px;
+  background: t.$paper;
+
+  @media (max-width: 600px) { padding: 20px; }
+  .is-closed & { padding-block: 20px; }
+}
+
+.shipment__row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.shipment__img { flex: 0 0 72px; width: 72px; height: 88px; object-fit: cover; }
+
+.shipment__name {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  a { font-size: 22px; text-decoration: none; }
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li { flex: 1; min-width: 90px; display: flex; flex-direction: column; gap: 10px; }
+  .steps__bar { height: 2px; background: rgba(20, 18, 15, 0.15); }
+  .is-done .steps__bar { background: t.$ink; }
+  .is-done .lab { color: t.$ink; }
+}
+
+.cancel {
+  align-self: flex-start;
+  min-height: t.$touch-target;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  text-decoration: underline;
+  color: t.$text-muted;
+  cursor: pointer;
+
+  &:hover { color: t.$danger; }
+}
+
+.empty { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 24px; border-top: 1px solid t.$line-strong; color: t.$text-body; }
+
+.review-btn { border: 0; border-bottom: 1px solid currentColor; background: none; padding: 4px 0; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+
+// Delivery & price breakdown under each order
+.bill {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 18px 0 4px;
+  border-top: 1px solid rgba(20, 18, 15, 0.1);
+}
+.bill__how { display: flex; flex-direction: column; gap: 6px; }
+.bill__lines { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.bill__promo { color: #9c7a4c; }
+
+// The workshop diary under a piece
+.diary {
+  padding: 20px 22px;
+  background: rgba(184, 146, 84, 0.07);
+  border-left: 2px solid t.$gold;
+  summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; cursor: pointer; list-style: none; margin-bottom: 4px;
+    &::-webkit-details-marker { display: none; }
+    &::after { content: '+'; margin-left: auto; font-size: 18px; color: t.$text-muted; } }
+  &[open] summary { margin-bottom: 20px; &::after { content: '−'; } }
+}
+.diary__live { width: 8px; height: 8px; border-radius: 50%; background: t.$gold; animation: live 1.8s ease-in-out infinite; }
+@keyframes live { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .diary__live { animation: none; } }
+.diary__wait { margin: 0; font-style: italic; }

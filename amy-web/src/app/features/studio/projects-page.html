@@ -1,0 +1,63 @@
+<!-- Projects mockup -->
+<div class="page">
+  <app-my-amy-menu />
+
+  <main class="main">
+    <div class="head">
+      <h1 class="display title">Your <span class="italic">projects</span></h1>
+      @if (isClient()) {
+        <a class="btn" routerLink="/studio/new">New project</a>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (!isClient()) {
+      <p class="muted">The Studio is where clients plan their rooms. Designers see the projects shared with them in their own space.</p>
+    } @else if (projects(); as list) {
+      <div class="grid">
+        @for (p of list; track p._id) {
+          @let c = card(p);
+          <div class="project-wrap">
+            <a class="project" [routerLink]="['/studio', p._id]">
+              <div class="project__img mood mood--{{ c.mood }}">
+                <span class="label project__status">{{ c.status }}</span>
+              </div>
+              <span class="display project__name">{{ p.name }}</span>
+              <span class="label project__meta">{{ c.meta }}</span>
+              <div class="bar" role="img" [attr.aria-label]="c.used + '% of the budget used'"><span [style.width.%]="c.used"></span></div>
+              <div class="project__foot"><span>{{ c.budget }}</span><span>{{ c.edited }}</span></div>
+            </a>
+
+            <!-- Remove: asks once before deleting -->
+            @if (confirming() === p._id) {
+              <div class="remove-ask" role="alertdialog" [attr.aria-label]="'Remove ' + p.name">
+                <p>Remove “{{ p.name }}”? Its board and expenses will be deleted.</p>
+                <div class="remove-ask__actions">
+                  <button type="button" class="btn btn--light" [disabled]="removing()" (click)="remove(p)">
+                    {{ removing() ? 'Removing…' : 'Yes, remove' }}
+                  </button>
+                  <button type="button" class="link-btn" [disabled]="removing()" (click)="confirming.set(null)">Cancel</button>
+                </div>
+              </div>
+            } @else {
+              <button type="button" class="remove" [attr.aria-label]="'Remove ' + p.name" title="Remove project" (click)="confirming.set(p._id)">✕</button>
+            }
+          </div>
+        }
+        <a class="new" routerLink="/studio/new">
+          <span class="display new__plus">+</span>
+          <span class="label label--ink">Begin a new room</span>
+        </a>
+      </div>
+    } @else {
+      <p class="muted" aria-live="polite">Loading your projects…</p>
+    }
+  </main>
+</div>
+
+@if (newProject() && isClient()) {
+  <app-new-project-dialog [startLook]="look()" (closed)="dialogClosed($event)" />
+}

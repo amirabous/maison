@@ -1,0 +1,36 @@
+@use 'tokens' as t;
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  li { display: flex; flex-direction: column; gap: 10px; }
+}
+.steps__bar { height: 2px; background: t.$line; .is-done & { background: t.$ink; } }
+
+.line { display: flex; gap: 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid t.$line; flex-wrap: wrap; }
+.line__img { flex: 0 0 96px; width: 96px; height: 112px; object-fit: cover; }
+.line__text { flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.line__name { font-size: 26px; }
+.line__price { font-size: 24px; }
+
+.facts {
+  flex: 0 1 340px !important;
+  gap: 20px;
+  div { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; }
+}
+
+// Workshop diary
+.diary-card { gap: 24px; }
+.diary-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.diary-step {
+  display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid t.$line; cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+  &:hover { border-color: t.$line-strong; }
+  &.is-on { border-color: t.$ink; background: t.$bone; }
+  &:focus-within { outline: 1px solid t.$ink; outline-offset: 2px; }
+}
+.diary-step__name { font-family: t.$font-display; font-size: 17px; color: t.$ink; }

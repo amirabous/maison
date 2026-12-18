@@ -1,0 +1,95 @@
+// From the Appointments mockup.
+@use 'tokens' as t;
+
+.page {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding: 72px t.$gutter-phone 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 64px;
+  align-items: flex-start;
+  @include t.tablet-up { padding-inline: t.$gutter-desktop; }
+}
+
+.main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.title { font-size: clamp(52px, 7vw, 80px); line-height: 0.9; }
+.small { font-size: 13px; }
+.ok { padding: 14px 18px; border-left: 2px solid t.$success; background: rgba(79, 107, 74, 0.08); font-size: 14px; }
+.danger { color: t.$danger; }
+
+.label {
+  margin: 0;
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+}
+
+.group { display: flex; flex-direction: column; gap: 20px; &--past { gap: 0; h2 { margin-bottom: 12px; } } }
+
+// ── Upcoming card ────────────────────────────────────────────────────────────
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  background: t.$paper;
+  @media (max-width: 600px) { gap: 20px; padding: 20px; }
+}
+
+.card__date {
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 0;
+  border: 1px solid t.$line-strong;
+  .label { font-size: 9px; }
+}
+.card__day { font-size: 44px; line-height: 1; }
+.card__avatar { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; }
+.card__info { flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; }
+.card__name { font-size: 26px; text-decoration: none; }
+.card__subject { font-size: 14px; color: t.$text-body; }
+.card__side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; @media (max-width: 600px) { align-items: flex-start; } }
+.card__actions { display: flex; gap: 20px; align-items: center; }
+
+.status {
+  padding: 7px 12px;
+  border: 1px solid currentColor;
+  color: t.$ink;
+  &[data-status='accepted'], &[data-status='completed'] { color: t.$success; }
+  &[data-status='declined'] { color: t.$danger; }
+  &[data-status='cancelled'] { color: t.$text-muted; }
+}
+.past .status { padding: 0; border: 0; }
+
+.link-btn { min-height: t.$touch-target; padding: 0; border: 0; background: none; cursor: pointer; }
+.action {
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid t.$ink;
+  background: none;
+  color: t.$ink;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+// ── Past rows ────────────────────────────────────────────────────────────────
+.past {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  padding: 22px 0;
+  border-top: 1px solid t.$line;
+}
+.past__date { flex: 0 0 120px; }
+.past__info { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+.past__name { font-size: 22px; }
+.past__action { min-width: 120px; text-align: right; }

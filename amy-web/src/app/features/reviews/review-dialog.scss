@@ -1,0 +1,83 @@
+// From the Review mockup: a light card over a darkened page.
+@use 'tokens' as t;
+
+.review {
+  width: calc(100% - 32px);
+  max-width: 700px;
+  margin: 80px auto auto;
+  padding: 0;
+  border: 0;
+  background: t.$bone;
+  color: t.$ink;
+
+  &::backdrop { background: rgba(14, 13, 12, 0.72); }
+  @media (max-width: 600px) { margin-top: 24px; }
+}
+
+.review__box {
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+
+  @media (max-width: 600px) { padding: 32px 20px; gap: 28px; }
+}
+
+.review__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.review__who { display: flex; gap: 20px; align-items: center; > div { display: flex; flex-direction: column; gap: 6px; } }
+.review__avatar { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 50%; }
+.review__name { font-size: clamp(32px, 5vw, 44px); line-height: 1; }
+
+.review__close {
+  width: t.$touch-target;
+  height: t.$touch-target;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.review__stars { margin: 0; padding: 0; border: 0; legend { padding-bottom: 14px; } }
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  button {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 32px;
+    color: rgba(20, 18, 15, 0.2);
+    cursor: pointer;
+
+    &.is-on { color: t.$ink; }
+  }
+}
+
+.stars__word { padding-left: 14px; font-size: 22px; }
+
+.review__words textarea { margin-top: 6px; }
+.review__count { font-size: 12px; color: t.$text-muted; text-align: right; }
+.review__note { font-size: 12px; line-height: 1.7; color: t.$text-muted; }
+
+.review__error {
+  padding: 14px 18px;
+  border-left: 2px solid t.$danger;
+  background: rgba(138, 59, 47, 0.06);
+  font-size: 13px;
+  color: t.$danger;
+}
+
+.review__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 28px;
+  border-top: 1px solid t.$line;
+}

@@ -1,0 +1,148 @@
+// Shared look of Sign in / Join / Welcome — copied from the SignIn and Signup mockups:
+// a dark "photograph" panel on the left with the logo and a big sentence,
+// and the form on the right.
+@use 'tokens' as t;
+
+.auth {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: t.$bone;
+}
+
+.auth__visual {
+  flex: 1 1 520px;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: t.$space-6 t.$gutter-phone;
+  box-sizing: border-box;
+  color: t.$bone;
+
+  @include t.tablet-up { padding: t.$space-6; }
+}
+
+.auth__logo {
+  font-family: t.$font-display;
+  font-size: 30px;
+  letter-spacing: 0.5em;
+  text-decoration: none;
+  color: t.$bone;
+}
+
+.auth__quote {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-4;
+  max-width: 560px;
+
+  p { font-size: clamp(44px, 4.4vw, 68px); line-height: 1; }
+}
+
+.auth__main {
+  flex: 1 1 560px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 72px t.$gutter-phone;
+  box-sizing: border-box;
+}
+
+.auth__form {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-5;
+
+  &--wide { max-width: 500px; gap: 36px; }
+}
+
+.auth__title { font-size: 64px; line-height: 0.95; }
+
+.auth__alert {
+  padding: 14px 18px;
+  border-left: 2px solid t.$danger;
+  background: rgba(138, 59, 47, 0.06);
+  color: t.$danger;
+  font-size: 13px;
+
+  &--ok { border-color: t.$success; background: rgba(79, 107, 74, 0.08); color: t.$success; }
+}
+
+// The bordered note under the roles: "Professional accounts are reviewed…"
+.auth__note {
+  margin-top: -12px;
+  padding: 18px 20px;
+  border: 1px solid rgba(20, 18, 15, 0.2);
+  font-size: 13px;
+  line-height: 1.7;
+  color: t.$text-body;
+}
+
+.auth__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.auth__check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+
+  input { accent-color: t.$ink; }
+
+  &--top { align-items: flex-start; line-height: 1.6; color: t.$text-body; input { margin-top: 4px; } }
+}
+
+.auth__footer { font-size: 13px; color: t.$text-body; text-align: center; }
+
+.auth__or {
+  display: flex;
+  align-items: center;
+  gap: t.$space-3;
+  margin: -8px 0;
+  color: t.$text-muted;
+
+  &::before, &::after { content: ''; flex: 1; border-top: 1px solid rgba(20, 18, 15, 0.15); }
+}
+
+// Two-column grid of fields (first name | last name …)
+.auth__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px 32px;
+
+  .wide { grid-column: 1 / -1; }
+}
+
+// "10+ characters · One number · One capital letter" (turns green when met)
+.auth__rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: -12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: t.$text-muted;
+
+  .ok { color: t.$success; }
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}

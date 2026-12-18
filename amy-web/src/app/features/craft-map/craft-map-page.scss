@@ -1,0 +1,147 @@
+@use 'tokens' as t;
+
+@mixin wrap {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding-inline: t.$gutter-phone;
+  @include t.tablet-up { padding-inline: t.$gutter-desktop; }
+}
+
+:host { display: block; padding-bottom: 96px; }
+
+.label { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: t.$text-muted; }
+
+.intro {
+  @include wrap;
+  padding-top: 96px;
+  padding-bottom: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  flex-wrap: wrap;
+  @media (max-width: 600px) { padding-top: 56px; }
+}
+.intro__left { display: flex; flex-direction: column; gap: 24px; }
+.intro__title { font-size: clamp(64px, 8vw, 128px); line-height: 0.9; }
+.intro__text { max-width: 420px; font-size: 15px; line-height: 1.8; color: t.$text-body; }
+
+.bar { border-block: 1px solid t.$line; }
+.bar__inner { @include wrap; display: flex; gap: 0 32px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: t.$touch-target; padding: 0; border: 0; border-bottom: 1px solid transparent; background: none;
+  font: inherit; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: t.$text-muted; cursor: pointer;
+  &:hover { color: t.$ink; }
+  &.is-on { color: t.$ink; border-bottom-color: t.$ink; }
+}
+
+// The little keys in the legend and the panel
+.key { display: inline-block; flex: 0 0 auto; width: 9px; height: 9px; }
+.key--craft { background: t.$gold; transform: rotate(45deg); width: 8px; height: 8px; }
+.key--atelier { border-radius: 50%; background: t.$ink; box-shadow: 0 0 0 2px t.$bone, 0 0 0 3px t.$ink; }
+.key--designer { border-radius: 50%; background: t.$bone; border: 2px solid t.$gold; }
+
+.stage {
+  @include wrap;
+  padding-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: 48px;
+  align-items: start;
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+// ── The map ─────────────────────────────────────────────────────────────────
+.map { margin: 0; display: flex; flex-direction: column; gap: 14px;
+  svg { display: block; width: 100%; height: auto; max-height: 86vh; background: #e9e2d6; } }
+
+.sea-line { stroke: rgba(20, 18, 15, 0.06); stroke-width: 0.8; }
+.sea-name { font-family: t.$font-display; font-style: italic; font-size: 15px; fill: rgba(20, 18, 15, 0.35); letter-spacing: 0.05em; }
+.country { font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; fill: rgba(20, 18, 15, 0.3); }
+.chott-name, .desert-name { font-family: t.$font-display; font-style: italic; font-size: 11px; fill: rgba(120, 92, 50, 0.6); }
+.desert-name { font-size: 16px; letter-spacing: 0.3em; fill: rgba(120, 92, 50, 0.35); }
+
+.land path {
+  fill: t.$bone;
+  stroke: t.$ink;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation: draw 2.6s t.$ease-lux forwards, fill 1.2s 1.4s ease forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fill { to { fill-opacity: 1; } }
+.chott { fill: rgba(184, 146, 84, 0.14); stroke: rgba(184, 146, 84, 0.5); stroke-width: 0.6; stroke-dasharray: 2 3; }
+
+.hit { fill: transparent; }
+
+.craft, .pin { cursor: pointer; outline: none; transition: opacity 0.4s; }
+.craft { opacity: 0; animation: appear 0.6s calc(1.6s + var(--i) * 0.08s) t.$ease-lux forwards; }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+.craft__mark { fill: t.$gold; stroke: t.$bone; stroke-width: 1.5; transition: fill 0.3s; }
+.craft__place { font-family: t.$font-display; font-size: 13px; fill: t.$ink; }
+.craft__what { font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; fill: t.$text-muted; }
+.craft:hover .craft__mark, .craft:focus-visible .craft__mark, .craft.is-on .craft__mark { fill: t.$ink; }
+.craft:focus-visible .craft__place, .craft.is-on .craft__place { text-decoration: underline; }
+.craft.is-dim { opacity: 0.35 !important; animation: none; }
+
+.pin__dot { fill: t.$ink; stroke: t.$bone; stroke-width: 2.5; transition: r 0.3s; }
+.pin__ring { fill: none; stroke: t.$ink; stroke-width: 1; opacity: 0.5; transform-box: fill-box; transform-origin: center; animation: ring 2.6s ease-out infinite; }
+@keyframes ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3); opacity: 0; } }
+.pin--designer {
+  .pin__dot { fill: t.$bone; stroke: t.$gold; stroke-width: 3; }
+  .pin__ring { stroke: t.$gold; animation-delay: 1.3s; }
+}
+.pin:hover .pin__dot, .pin:focus-visible .pin__dot, .pin.is-on .pin__dot { r: 8; }
+.pin.is-dim { opacity: 0.35; }
+.tip { pointer-events: none;
+  rect { fill: t.$night; }
+  text { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; fill: t.$bone; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .land path { animation: none; stroke-dashoffset: 0; fill-opacity: 1; }
+  .craft { animation: none; opacity: 1; }
+  .pin__ring { animation: none; opacity: 0; }
+}
+
+// ── The panel ───────────────────────────────────────────────────────────────
+.panel {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 36px 32px;
+  background: t.$paper;
+  border: 1px solid t.$line;
+  animation: appear 0.5s t.$ease-lux;
+  @media (max-width: 900px) { position: relative; top: 0; padding: 28px 22px; }
+}
+.panel__title { margin: 0; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.05; }
+.panel__story { margin: 0; font-size: 15px; line-height: 1.8; color: t.$text-body; }
+.panel__block { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid t.$line; }
+.panel__close {
+  position: absolute; top: 14px; right: 14px; width: t.$touch-target; height: t.$touch-target;
+  border: 0; background: none; font-size: 16px; color: t.$text-muted; cursor: pointer;
+  &:hover { color: t.$ink; }
+}
+
+.person {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 12px;
+  padding: 10px 0; border: 0; background: none; text-align: left; font: inherit; color: t.$ink; text-decoration: none; cursor: pointer;
+  .display { font-size: 19px; }
+  .small { grid-column: 2; }
+  &:hover .display { text-decoration: underline; }
+}
+
+.pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.piece { display: flex; flex-direction: column; gap: 6px; color: t.$ink; text-decoration: none;
+  img, .piece__blank { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: t.$cream; transition: transform 0.8s t.$ease-lux; }
+  overflow: hidden;
+  &:hover img { transform: scale(1.03); } }
+.piece__name { font-family: t.$font-display; font-size: 16px; line-height: 1.2; }
+
+.line { align-self: flex-start; padding: 4px 0; border-bottom: 1px solid currentColor; font-size: 13px; color: t.$ink; text-decoration: none; }

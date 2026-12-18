@@ -1,0 +1,178 @@
+<!-- The craft map of Tunisia -->
+<section class="intro">
+  <div class="intro__left">
+    <span class="label">Made in Tunisia, by hand</span>
+    <h1 class="display intro__title">The craft <span class="italic">map</span></h1>
+  </div>
+  <p class="intro__text">
+    Every region has its craft: the pottery of Sejnane, the carpets of Kairouan, the olive wood of Sfax.
+    Find where they come from, and the ateliers and designers of Amy who carry them on today.
+  </p>
+</section>
+
+<div class="bar">
+  <div class="bar__inner" role="tablist" aria-label="What to show">
+    @for (l of layers(); track l.id) {
+      <button type="button" role="tab" class="chip" [class.is-on]="layer() === l.id" [attr.aria-selected]="layer() === l.id" (click)="layer.set(l.id)">
+        @if (l.id === 'crafts') { <span class="key key--craft" aria-hidden="true"></span> }
+        @if (l.id === 'ateliers') { <span class="key key--atelier" aria-hidden="true"></span> }
+        @if (l.id === 'designers') { <span class="key key--designer" aria-hidden="true"></span> }
+        {{ l.label }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="stage">
+  <figure class="map">
+    <svg [attr.viewBox]="'-40 -10 ' + (w + 80) + ' ' + (h + 20)" role="group" aria-label="Map of Tunisia with its crafts, ateliers and designers">
+      <defs>
+        <pattern id="sea" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+          <line x1="0" y1="5" x2="10" y2="5" class="sea-line" />
+        </pattern>
+        <filter id="paper" x="-5%" y="-5%" width="110%" height="110%">
+          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity="0.12" />
+        </filter>
+      </defs>
+
+      <rect [attr.x]="-40" y="-10" [attr.width]="w + 80" [attr.height]="h + 20" fill="url(#sea)" />
+      <text class="sea-name" x="-30" y="16">Mediterranean</text>
+      <text class="sea-name" x="-30" y="33">Sea</text>
+      <text class="country" x="-30" y="250">Algeria</text>
+      <text class="country" x="330" y="600">Libya</text>
+
+      <g class="land" filter="url(#paper)">
+        @for (d of land; track $index) {
+          <path [attr.d]="d" pathLength="1" />
+        }
+      </g>
+      @for (d of chotts; track $index) { <path class="chott" [attr.d]="d" /> }
+      <text class="chott-name" x="90" y="385">Chott el Jerid</text>
+      <text class="desert-name" x="140" y="560">Sahara</text>
+
+      @if (show('crafts')) {
+        @for (c of crafts; track c.id; let i = $index) {
+          <g class="craft" [class.is-on]="isCraft(c)" [class.is-dim]="picked() && !isCraft(c)" [style.--i]="i"
+             role="button" tabindex="0" [attr.aria-label]="c.place + ': ' + c.craft" [attr.aria-pressed]="isCraft(c)"
+             (click)="pickCraft(c)" (keydown.enter)="pickCraft(c)" (keydown.space)="$event.preventDefault(); pickCraft(c)">
+            <circle class="hit" [attr.cx]="c.x" [attr.cy]="c.y" r="16" />
+            <polygon class="craft__mark" [attr.points]="diamond(c)" />
+            <text class="craft__place" [attr.x]="c.x + (c.side === 'left' ? -12 : 12)" [attr.y]="c.y - 1" [attr.text-anchor]="anchor(c)">{{ c.place }}</text>
+            <text class="craft__what" [attr.x]="c.x + (c.side === 'left' ? -12 : 12)" [attr.y]="c.y + 11" [attr.text-anchor]="anchor(c)">{{ c.craft }}</text>
+          </g>
+        }
+      }
+
+      @for (m of makers(); track m.kind + m.id) {
+        @if (show(m.kind === 'atelier' ? 'ateliers' : 'designers')) {
+          <g class="pin pin--{{ m.kind }}" [class.is-on]="isMaker(m)" [class.is-dim]="picked() && !isMaker(m)"
+             role="button" tabindex="0" [attr.aria-label]="(m.kind === 'atelier' ? 'Atelier ' : 'Designer ') + m.title + ', ' + m.city" [attr.aria-pressed]="isMaker(m)"
+             (click)="pickMaker(m)" (keydown.enter)="pickMaker(m)" (keydown.space)="$event.preventDefault(); pickMaker(m)"
+             (mouseenter)="hovered.set(m.id)" (mouseleave)="hovered.set(null)" (focus)="hovered.set(m.id)" (blur)="hovered.set(null)">
+            <circle class="hit" [attr.cx]="m.x" [attr.cy]="m.y" r="14" />
+            <circle class="pin__ring" [attr.cx]="m.x" [attr.cy]="m.y" r="7" />
+            <circle class="pin__dot" [attr.cx]="m.x" [attr.cy]="m.y" r="6" />
+            @if (hovered() === m.id || isMaker(m)) {
+              <g class="tip">
+                <rect [attr.x]="m.x - 70" [attr.y]="m.y - 38" width="140" height="24" rx="2" />
+                <text [attr.x]="m.x" [attr.y]="m.y - 22" text-anchor="middle">{{ m.title }}</text>
+              </g>
+            }
+          </g>
+        }
+      }
+    </svg>
+    <figcaption class="small muted">Drawn by hand — places are approximate. Click a place to read its story.</figcaption>
+  </figure>
+
+  <aside class="panel" aria-live="polite">
+    @switch (picked()?.type) {
+      @case ('craft') {
+        @if (picked(); as p) { @if (p.type === 'craft') {
+          <span class="label"><span class="key key--craft" aria-hidden="true"></span> {{ p.craft.place }}</span>
+          <h2 class="display panel__title">{{ p.craft.craft }}</h2>
+          <p class="panel__story">{{ p.craft.story }}</p>
+
+          @if (nearby().length) {
+            <div class="panel__block">
+              <span class="label">On Amy, nearby</span>
+              @for (m of nearby(); track m.id) {
+                <a class="person" [routerLink]="m.link">
+                  <span class="key key--{{ m.kind }}" aria-hidden="true"></span>
+                  <span class="display">{{ m.title }}</span>
+                  <span class="small muted">{{ m.kind === 'atelier' ? 'Atelier' : 'Designer' }} · {{ m.city }}</span>
+                </a>
+              }
+            </div>
+          }
+
+          <div class="panel__block">
+            <span class="label">{{ piecesFromNearby() ? 'From the ateliers nearby' : 'Pieces in this spirit' }}</span>
+            <ng-container *ngTemplateOutlet="piecesTpl" />
+            <a class="line" routerLink="/shop" [queryParams]="{ q: p.craft.search }">Search the collections</a>
+          </div>
+        } }
+      }
+      @case ('maker') {
+        @if (picked(); as p) { @if (p.type === 'maker') {
+          <span class="label"><span class="key key--{{ p.maker.kind }}" aria-hidden="true"></span> {{ p.maker.kind === 'atelier' ? 'Atelier' : 'Interior designer' }} · {{ p.maker.city }}</span>
+          <h2 class="display panel__title">{{ p.maker.title }}</h2>
+          @if (p.maker.text) { <p class="panel__story">{{ p.maker.text }}</p> }
+          @if (p.maker.kind === 'atelier') {
+            <div class="panel__block">
+              <span class="label">From the workshop</span>
+              <ng-container *ngTemplateOutlet="piecesTpl" />
+            </div>
+            <a class="line" [routerLink]="p.maker.link">Visit the atelier</a>
+          } @else {
+            <a class="line" [routerLink]="p.maker.link">See the portfolio</a>
+          }
+        } }
+      }
+      @default {
+        <span class="label">Tunisia, made by hand</span>
+        <h2 class="display panel__title">{{ crafts.length }} crafts, <span class="italic">{{ makers().length }} makers</span></h2>
+        <p class="panel__story">From the cork forests of the north to the pottery of Djerba — choose a place on the map.</p>
+        <div class="panel__block">
+          <span class="label">Ateliers</span>
+          @for (m of ateliers(); track m.id) {
+            <button type="button" class="person" (click)="pickMaker(m)">
+              <span class="key key--atelier" aria-hidden="true"></span><span class="display">{{ m.title }}</span><span class="small muted">{{ m.city }}</span>
+            </button>
+          }
+        </div>
+        <div class="panel__block">
+          <span class="label">Designers</span>
+          @for (m of designers(); track m.id) {
+            <button type="button" class="person" (click)="pickMaker(m)">
+              <span class="key key--designer" aria-hidden="true"></span><span class="display">{{ m.title }}</span><span class="small muted">{{ m.city }}</span>
+            </button>
+          }
+        </div>
+      }
+    }
+    @if (picked()) {
+      <button type="button" class="panel__close" (click)="picked.set(null)" aria-label="Back to the whole map">✕</button>
+    }
+  </aside>
+</div>
+
+<ng-template #piecesTpl>
+  @if (pieces(); as list) {
+    @if (list.length) {
+      <div class="pieces">
+        @for (pc of list; track pc._id) {
+          <a class="piece" [routerLink]="['/shop', pc._id]">
+            @if (pc.imageUrls[0]) { <img [src]="pc.imageUrls[0]" alt="" loading="lazy" /> } @else { <span class="piece__blank"></span> }
+            <span class="piece__name">{{ pc.name }}</span>
+            <span class="small muted">{{ pc.priceCents | price: pc.currency }}</span>
+          </a>
+        }
+      </div>
+    } @else {
+      <p class="small muted">No piece of this craft on Amy yet — maybe yours will be the first.</p>
+    }
+  } @else {
+    <p class="small muted">Loading…</p>
+  }
+</ng-template>

@@ -1,0 +1,121 @@
+<!-- OrderDetail mockup -->
+<app-space-shell title="Atelier" [links]="links()">
+  <a class="link link--muted" routerLink="/atelier/orders">← All orders</a>
+
+  @if (sale(); as s) {
+    <div class="head">
+      <div class="head__titles">
+        <span class="label">Placed {{ s.createdAt | date: 'd MMMM y, HH:mm' }} · {{ s.orderStatus === 'cancelled' ? 'cancelled' : 'paid' }}</span>
+        <h1 class="display title">Order <span class="italic">{{ number() }}</span></h1>
+      </div>
+      @if (stage() >= 0) {
+        <span class="badge" [attr.data-tone]="stage() === 2 ? 'ok' : 'gold'">{{ ['To prepare', 'Shipped', 'Delivered'][stage()] }}</span>
+      }
+    </div>
+
+    <ol class="steps" aria-label="Order progress">
+      @for (st of steps(); track st.label) {
+        <li [class.is-done]="st.done">
+          <span class="steps__bar"></span>
+          <span class="label" [class.label--ink]="st.done">{{ st.label }}</span>
+          <span class="small muted">{{ st.done && st.date ? (st.date | date: 'd MMM') : '' }}</span>
+        </li>
+      }
+    </ol>
+
+    @if (message(); as m) {
+      <p class="notice" [class.notice--error]="!m.ok" role="status">{{ m.text }}</p>
+    }
+
+    <div class="cols">
+      <section class="section">
+        @for (item of s.items; track item._id) {
+          <div class="line">
+            @if (item.imageUrl) { <img class="line__img" [src]="item.imageUrl" alt="" /> }
+            @else { <span class="line__img mood mood--{{ mood(item) }}"></span> }
+            <div class="line__text">
+              <span class="display line__name">{{ item.name }}</span>
+              <span class="small muted">Quantity {{ item.quantity }} · {{ item.priceCents | price: 'TND' }} each</span>
+              <span class="badge" [attr.data-tone]="labels[item.status].tone">{{ labels[item.status].label }}</span>
+              @if (item.trackingNumber || item.carrier) {
+                <span class="small muted">{{ item.carrier }} {{ item.trackingNumber ? '· ' + item.trackingNumber : '' }}</span>
+              }
+            </div>
+            <span class="display line__price">{{ item.priceCents * item.quantity | price: 'TND' }}</span>
+          </div>
+        }
+        @if (inWorkshop().length) {
+          <div class="card diary-card">
+            <div class="head__titles">
+              <span class="label">The workshop diary</span>
+              <h2 class="display subtitle">Show the client their piece <span class="italic">being made</span></h2>
+              <p class="small muted">A photo at each step: the client follows it from home and gets a notification each time.</p>
+            </div>
+            <form class="form-section__fields" [formGroup]="diary" (ngSubmit)="postDiary()">
+              @if (inWorkshop().length > 1) {
+                <label class="field wide">
+                  <span class="label">Piece</span>
+                  <select class="field__input" [value]="chosenItem()?._id" (change)="pickItem($any($event.target).value)">
+                    @for (i of inWorkshop(); track i._id) { <option [value]="i._id">{{ i.name }}</option> }
+                  </select>
+                </label>
+              }
+              <div class="wide diary-steps" role="radiogroup" aria-label="Step">
+                @for (st of diarySteps; track st.value) {
+                  <label class="diary-step" [class.is-on]="diary.controls.step.value === st.value">
+                    <input type="radio" class="visually-hidden" formControlName="step" [value]="st.value" />
+                    <span class="diary-step__name">{{ st.label }}</span>
+                    <span class="small muted">{{ st.hint }}</span>
+                  </label>
+                }
+              </div>
+              <label class="field wide">
+                <span class="label">A few words</span>
+                <textarea class="field__input" rows="2" formControlName="note" maxlength="500" placeholder="Today we wove the seat — the rattan comes from Nabeul."></textarea>
+              </label>
+              <app-photo-list class="wide" [(photos)]="diaryPhoto" [max]="1" (busy)="diaryUploading.set($event)" />
+              <div class="head__buttons wide">
+                <button type="submit" class="b" [disabled]="posting() || diaryUploading()">{{ posting() ? 'Posting…' : 'Post to the client' }}</button>
+              </div>
+            </form>
+            @if (chosenItem()?.diary?.length) {
+              <app-diary [entries]="chosenItem()?.diary" />
+            }
+          </div>
+        }
+
+        <p class="small muted">If this order also contains pieces from other ateliers, you only see and ship your own; the client is told about each shipment separately.</p>
+
+        @if (pending().length) {
+          <div class="card">
+            <h2 class="display subtitle">Mark as <span class="italic">shipped</span></h2>
+            <form class="form-section__fields" [formGroup]="shipping" (ngSubmit)="ship()">
+              <label class="field"><span class="label">Carrier</span><input class="field__input" formControlName="carrier" placeholder="Aramex, Rapid-Poste…" /></label>
+              <label class="field"><span class="label">Tracking number</span><input class="field__input" formControlName="trackingNumber" placeholder="e.g. RP-88412-TN" /></label>
+              <div class="head__buttons wide">
+                <button type="submit" class="b" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Confirm shipment' }}</button>
+              </div>
+            </form>
+          </div>
+        } @else if (shipped().length) {
+          <div class="card">
+            <h2 class="display subtitle">On its <span class="italic">way</span></h2>
+            <p class="small muted">When the client has received it, mark it as delivered.</p>
+            <div class="head__buttons"><button type="button" class="b" (click)="delivered()" [disabled]="busy()">Mark as delivered</button></div>
+          </div>
+        }
+      </section>
+
+      <aside class="card facts">
+        @for (f of facts(); track f.k) {
+          <div><span class="label">{{ f.k }}</span><span>{{ f.v }}</span></div>
+        }
+        <p class="small muted">Payments are simulated in this first version.</p>
+      </aside>
+    </div>
+  } @else if (sales() === null) {
+    <p class="empty">Loading…</p>
+  } @else {
+    <p class="empty">This order does not contain any of your pieces.</p>
+  }
+</app-space-shell>

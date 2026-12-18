@@ -1,0 +1,59 @@
+<!-- Same look as the Signup mockup. Shown when someone signs in with Google but has no Amy account yet. -->
+<section class="auth">
+  <div class="auth__visual mood mood--salon">
+    <a routerLink="/" class="auth__logo">AMY</a>
+    <div class="auth__quote">
+      <p class="display">One last <span class="italic">step.</span></p>
+      <span class="photo-credit">Photograph — evening light on a linen sofa</span>
+    </div>
+  </div>
+
+  <div class="auth__main">
+    <form class="auth__form auth__form--wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h1 class="display auth__title">Welcome<br /><span class="italic">to the house</span></h1>
+
+      <app-role-picker [(role)]="role" />
+
+      @if (role() !== 'client') {
+        <p class="auth__note">
+          Professional accounts are reviewed by our team, usually within two working days.
+          You may complete your profile in the meantime.
+        </p>
+      }
+
+      <div class="auth__grid">
+        <label class="field wide">
+          <span class="caption muted">Full name</span>
+          <input class="field__input" formControlName="name" autocomplete="name" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field__error">Please enter your name</span>
+          }
+        </label>
+        @if (role() !== 'client') {
+          <label class="field">
+            <span class="caption muted">{{ role() === 'designer' ? 'Studio name' : 'Atelier or brand name' }}</span>
+            <input class="field__input" formControlName="businessName" autocomplete="organization" />
+          </label>
+          <label class="field">
+            <span class="caption muted">City</span>
+            <input class="field__input" formControlName="city" autocomplete="address-level2" />
+          </label>
+        }
+      </div>
+
+      <label class="auth__check auth__check--top">
+        <input type="checkbox" formControlName="terms" />
+        I accept the terms of use and the privacy policy.
+      </label>
+
+      @if (error()) {
+        <p class="auth__alert" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn--tall" [disabled]="busy()">
+        {{ busy() ? 'Creating your account…' : 'Create my account' }}
+      </button>
+      <p class="auth__footer"><button type="button" class="link-button" (click)="cancel()">Cancel and sign out</button></p>
+    </form>
+  </div>
+</section>

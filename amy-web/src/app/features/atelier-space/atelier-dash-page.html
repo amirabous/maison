@@ -1,0 +1,86 @@
+<!-- Vendor mockup -->
+<app-space-shell title="Atelier" [links]="links()">
+  <div class="head">
+    <div class="head__titles">
+      <span class="label">{{ today | date: 'EEEE d MMMM' }}</span>
+      <h1 class="display title">{{ greeting() }},<br /><span class="italic">{{ shopName() }}</span></h1>
+    </div>
+    <a class="b" routerLink="/atelier/pieces/new">Add a piece</a>
+  </div>
+
+  @if (error()) {
+    <p class="notice notice--error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="kpis">
+    @for (k of kpis(); track k.label) {
+      <div class="kpi" [class.kpi--alert]="k.alert">
+        <span class="label">{{ k.label }}</span>
+        <span class="display kpi__value">{{ k.value }}</span>
+        <span class="kpi__note">{{ k.note }}</span>
+      </div>
+    }
+  </div>
+
+  <section class="section">
+    <div class="section__head">
+      <h2 class="display subtitle">To <span class="italic">prepare</span></h2>
+      <a class="link" routerLink="/atelier/orders">All orders</a>
+    </div>
+    @if (open().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Order</th><th>Date</th><th>Client</th><th>Piece</th><th>Qty</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            @for (r of open(); track r.item._id) {
+              <tr>
+                <td><a class="link" [routerLink]="['/atelier/orders', r.sale.orderId]">{{ r.number }}</a></td>
+                <td>{{ r.sale.createdAt | date: 'd MMM' }}</td>
+                <td>{{ r.client }}</td>
+                <td class="display">{{ r.item.name }}</td>
+                <td>{{ r.item.quantity }}</td>
+                <td>{{ r.item.priceCents * r.item.quantity | price: 'TND' }}</td>
+                <td><span class="badge" [attr.data-tone]="labels[r.item.status].tone">{{ labels[r.item.status].label }}</span></td>
+                <td>
+                  <button type="button" class="link" (click)="advance(r)" [disabled]="busy() === r.item._id">
+                    {{ r.item.status === 'pending' ? 'Mark shipped' : 'Mark delivered' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">{{ loading() ? 'Loading…' : 'Nothing to prepare. New orders appear here as soon as they are paid.' }}</p>
+    }
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <h2 class="display subtitle">The <span class="italic">collection</span></h2>
+      <a class="link" routerLink="/atelier/pieces">All pieces</a>
+    </div>
+    @if (pieces().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Piece</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            @for (p of pieces().slice(0, 6); track p._id) {
+              <tr>
+                <td><span class="thumb mood mood--{{ mood(p) }}"></span><span class="display">{{ p.name }}</span></td>
+                <td>{{ categoryName(p.category) }}</td>
+                <td>{{ p.priceCents | price: p.currency }}</td>
+                <td [class.danger]="p.stock <= 2">{{ p.stock }}{{ p.stock === 0 ? ' — sold out' : p.stock <= 2 ? ' — low' : '' }}</td>
+                <td><span class="badge" [attr.data-tone]="p.status === 'active' ? 'ok' : 'off'">{{ p.status === 'active' ? 'Published' : p.status === 'hidden' ? 'Hidden by Amy' : 'Draft' }}</span></td>
+                <td><a class="link" [routerLink]="['/atelier/pieces', p._id]">Edit</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">{{ loading() ? 'Loading…' : 'Your collection is empty. Add your first piece.' }}</p>
+    }
+  </section>
+</app-space-shell>

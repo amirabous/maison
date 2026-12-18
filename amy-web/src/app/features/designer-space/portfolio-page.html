@@ -1,0 +1,94 @@
+<!-- Portfolio mockup -->
+<app-space-shell title="Designer studio" [links]="links()">
+  <div class="head">
+    <div class="head__titles">
+      <span class="label">{{ items().length }} {{ items().length === 1 ? 'project' : 'projects' }} published</span>
+      <h1 class="display title">Your <span class="italic">portfolio</span></h1>
+    </div>
+    <button type="button" class="b" (click)="add()">Add a project</button>
+  </div>
+
+  @if (message(); as m) {
+    <p class="notice" [class.notice--error]="!m.ok" role="status">{{ m.text }}</p>
+  }
+
+  @if (editing()) {
+    <form class="card editor" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="head__titles">
+        <span class="label">{{ editing() === 'new' ? 'New project' : 'Editing' }}</span>
+        <h2 class="display subtitle">{{ form.controls.title.value || 'A finished room' }}</h2>
+        <p class="small muted">The room, style and year appear under the title on your profile.</p>
+      </div>
+      <div class="form-section__fields">
+        <label class="field wide">
+          <span class="label">Title</span>
+          <input class="field__input" formControlName="title" placeholder="Lafayette apartment" />
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <span class="field__error">Please give the project a title</span>
+          }
+        </label>
+        <label class="field"><span class="label">Room</span><input class="field__input" formControlName="room" placeholder="Living" /></label>
+        <label class="field"><span class="label">Style</span><input class="field__input" formControlName="style" placeholder="Classic" /></label>
+        <label class="field"><span class="label">Year</span><input class="field__input" formControlName="year" inputmode="numeric" /></label>
+        <label class="field wide">
+          <span class="label">The story (optional)</span>
+          <textarea class="field__input" rows="3" formControlName="story" maxlength="1500"></textarea>
+        </label>
+        <div class="photos wide">
+          <div class="photos__head">
+            <span class="label">Photos · {{ photos().length }} of {{ maxPhotos }}</span>
+            <span class="small muted">JPG, PNG or WebP, up to 8 MB each. The first photo is the cover.</span>
+          </div>
+          <ul class="photos__list">
+            @for (url of photos(); track url; let first = $first) {
+              <li class="photo">
+                <img class="photo__img" [src]="url" alt="" />
+                @if (first) { <span class="label label--small photo__cover">Cover</span> }
+                <div class="photo__actions">
+                  @if (!first) { <button type="button" class="link" (click)="makeCover(url)">Make cover</button> }
+                  <button type="button" class="link link--danger" (click)="removePhoto(url)">Remove</button>
+                </div>
+              </li>
+            }
+            @for (n of sending(); track n) {
+              <li class="photo"><span class="photo__img photo__img--loading">Sending…</span></li>
+            }
+            @if (photos().length + uploading() < maxPhotos) {
+              <li>
+                <label class="photos__add">
+                  <span aria-hidden="true">+</span>
+                  <span class="small">Add photos</span>
+                  <input #picker type="file" class="visually-hidden" multiple [accept]="accept" (change)="addPhotos(picker)" />
+                </label>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+      <div class="head__buttons">
+        <button type="button" class="b b--ghost" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="b" [disabled]="busy() || uploading() > 0">{{ editing() === 'new' ? 'Publish' : 'Save' }}</button>
+      </div>
+    </form>
+  }
+
+  <div class="grid">
+    @for (item of items(); track item._id) {
+      <article class="item">
+        @if (item.imageUrls[0]) {
+          <img class="item__img" [src]="item.imageUrls[0]" alt="" />
+        } @else {
+          <div class="item__img mood mood--{{ mood(item) }}"><span class="label label--small item__tag">Published</span></div>
+        }
+        <span class="display item__title">{{ item.title }}</span>
+        <span class="small muted">{{ meta(item) }}</span>
+        <div class="item__actions">
+          <button type="button" class="link" (click)="edit(item)">Edit</button>
+          <button type="button" class="link link--danger" (click)="remove(item)">Remove</button>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty">Your portfolio is empty. Add the rooms you are proud of — clients look at them before booking.</p>
+    }
+  </div>
+</app-space-shell>

@@ -1,0 +1,157 @@
+@if (user(); as u) {
+  <div class="account">
+    <app-my-amy-menu />
+
+    <main class="account__main">
+      <h1 class="display account__title">Your <span class="italic">account</span></h1>
+      <p class="account__since">{{ roleLabel() }} since {{ u.createdAt | date: 'MMMM y' }} · {{ u.email }}</p>
+
+      @if (u.status === 'pending') {
+        <p class="account__notice">
+          Your application is being reviewed — usually two to three working days.
+          <a routerLink="/pending">See where it stands</a>
+        </p>
+      } @else if (u.status === 'rejected') {
+        <p class="account__notice account__notice--danger">
+          Your application was not approved. {{ u.rejectionReason || 'Update your profile and we will look again.' }}
+        </p>
+      }
+
+      <!-- Profile -->
+      <section class="sec" aria-labelledby="s-profile">
+        <div class="sec__head">
+          <h2 id="s-profile" class="display">Profile</h2>
+          <span>How designers and ateliers see you.</span>
+        </div>
+        <form class="sec__grid" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+          <label class="field">
+            <span class="caption muted">First name</span>
+            <input class="field__input" formControlName="firstName" autocomplete="given-name" />
+            @if (profileForm.controls.firstName.touched && profileForm.controls.firstName.invalid) {
+              <span class="field__error">Please enter your first name</span>
+            }
+          </label>
+          <label class="field">
+            <span class="caption muted">Last name</span>
+            <input class="field__input" formControlName="lastName" autocomplete="family-name" />
+          </label>
+          <label class="field">
+            <span class="caption muted">Email</span>
+            <input class="field__input" [value]="u.email" readonly title="The email is your login and cannot be changed here" />
+          </label>
+          <label class="field">
+            <span class="caption muted">Phone</span>
+            <input class="field__input" type="tel" formControlName="phone" autocomplete="tel" />
+          </label>
+          @if (profileMessage(); as m) {
+            <p class="sec__wide sec__message" [class.ok]="m.ok" [attr.role]="m.ok ? 'status' : 'alert'">{{ m.text }}</p>
+          }
+          <div class="sec__wide">
+            <button type="submit" class="btn btn--small" [disabled]="profileBusy()">
+              {{ profileBusy() ? 'Saving…' : 'Save profile' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Password -->
+      <section class="sec" aria-labelledby="s-password">
+        <div class="sec__head">
+          <h2 id="s-password" class="display">Password</h2>
+          <span>Changing it signs you out on every other device.</span>
+        </div>
+        @if (auth.hasPassword()) {
+          <form class="sec__grid" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <label class="field sec__wide">
+              <span class="caption muted">Current password</span>
+              <input class="field__input" type="password" formControlName="current" autocomplete="current-password" />
+            </label>
+            <label class="field">
+              <span class="caption muted">New password</span>
+              <input class="field__input" type="password" formControlName="password" autocomplete="new-password" />
+            </label>
+            <label class="field">
+              <span class="caption muted">Repeat new password</span>
+              <input class="field__input" type="password" formControlName="confirm" autocomplete="new-password" />
+            </label>
+            @if (passwordMessage(); as m) {
+              <p class="sec__wide sec__message" [class.ok]="m.ok" [attr.role]="m.ok ? 'status' : 'alert'">{{ m.text }}</p>
+            } @else {
+              <span class="sec__wide sec__hint" [class.ok]="passwordForm.controls.password.valid">
+                {{ passwordForm.controls.password.valid ? '✓ ' : '' }}{{ rulesText }}
+              </span>
+            }
+            <div class="sec__wide">
+              <button type="submit" class="btn btn--small btn--ghost" [disabled]="passwordBusy()">
+                {{ passwordBusy() ? 'Updating…' : 'Update password' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p class="sec__text">You sign in with Google, so your password is managed in your Google account.</p>
+        }
+      </section>
+
+      <!-- Not connected to the API yet: shown like the mockup, but switched off -->
+      <section class="sec" aria-labelledby="s-addresses">
+        <div class="sec__head">
+          <h2 id="s-addresses" class="display">Addresses</h2>
+          <span>Where your pieces are delivered.</span>
+        </div>
+        <div class="sec__cards">
+          <button type="button" class="sec__add" disabled>+ Add an address<small>Coming soon</small></button>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="s-letters">
+        <div class="sec__head">
+          <h2 id="s-letters" class="display">Letters</h2>
+          <span>What we may write to you about.</span>
+        </div>
+        <div class="sec__prefs">
+          <label>Replies from my designer and ateliers<input type="checkbox" checked disabled /></label>
+          <label>Order and delivery updates<input type="checkbox" checked disabled /></label>
+          <label>New collections, once a month<input type="checkbox" disabled /></label>
+          <span class="sec__hint">Choosing your letters is coming soon.</span>
+        </div>
+      </section>
+
+      <section class="sec sec--danger" aria-labelledby="s-close">
+        <div class="sec__head">
+          <h2 id="s-close" class="display">Close the account</h2>
+        </div>
+        <div class="sec__close">
+          <p class="sec__text">
+            Your projects, boards and favorites will be removed. Orders are kept for 10 years for legal and tax reasons.
+            This cannot be undone.
+          </p>
+          @if (!confirmingDelete()) {
+            <button type="button" class="btn btn--small btn--danger" (click)="startDelete()">Delete my account</button>
+          } @else {
+            <form class="sec__confirm" (submit)="$event.preventDefault(); deleteAccount()" novalidate>
+              <p class="sec__text"><strong>Are you sure?</strong> You will be signed out and will not be able to sign in with this account again.</p>
+              @if (auth.hasPassword()) {
+                <label class="field">
+                  <span class="caption muted">Your password, to confirm</span>
+                  <input #deleteField class="field__input sec__password" type="password" name="deletePassword" autocomplete="current-password"
+                    placeholder="Type your password here" [value]="deletePassword()" (input)="deletePassword.set($any($event.target).value)" />
+                </label>
+              } @else {
+                <p class="sec__hint">Google will ask you to confirm it is you.</p>
+              }
+              @if (deleteError(); as error) {
+                <p class="sec__message" role="alert">{{ error }}</p>
+              }
+              <div class="sec__actions">
+                <button type="submit" class="btn btn--small btn--danger" [disabled]="deleteBusy()">
+                  {{ deleteBusy() ? 'Deleting…' : 'Delete for good' }}
+                </button>
+                <button type="button" class="btn btn--small btn--ghost" [disabled]="deleteBusy()" (click)="cancelDelete()">Keep my account</button>
+              </div>
+            </form>
+          }
+        </div>
+      </section>
+    </main>
+  </div>
+}

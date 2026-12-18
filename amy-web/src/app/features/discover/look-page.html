@@ -1,0 +1,104 @@
+<!-- Look mockup ("Shop the look") -->
+@if (look(); as l) {
+  <section class="hero mood mood--{{ mood() }}">
+    @if (l.imageUrls[0]) {
+      <img class="hero__photo" [src]="l.imageUrls[0]" alt="" />
+    }
+    @for (d of dots(); track d.n) {
+      <a class="dot" [style.left.%]="d.left" [style.top.%]="d.top" href="#piece-{{ d.n }}"
+         [attr.aria-label]="'Piece ' + d.n + ', ' + d.name" (click)="$event.preventDefault()">{{ d.n }}</a>
+    }
+    <div class="hero__text">
+      <a class="label hero__back" routerLink="/discover">← Discover · {{ tag(l) }}</a>
+      <h1 class="display hero__title">{{ titleParts().first }}<br /><span class="italic">{{ titleParts().rest }}</span></h1>
+    </div>
+  </section>
+
+  <div class="body">
+    <section class="story">
+      <span class="label">The story</span>
+      <p class="display story__lead">{{ story().lead }}</p>
+      @if (story().more) {
+        <p class="story__more">{{ story().more }}</p>
+      }
+      @if (l.author; as a) {
+        <a class="author" [routerLink]="a.role === 'designer' ? ['/designers', a._id] : ['/designers']">
+          <span class="author__img mood mood--{{ mood() === 'linen' ? 'stone' : 'linen' }}"></span>
+          <span class="author__text">
+            <span class="display author__name">{{ a.name }}</span>
+            <span class="label label--small">Book a consultation</span>
+          </span>
+        </a>
+      }
+    </section>
+
+    <section class="room">
+      <div class="room__head">
+        <h2 class="display room__title">In this <span class="italic">room</span></h2>
+        <span class="label">{{ pieces().length }} {{ pieces().length === 1 ? 'piece' : 'pieces' }}</span>
+      </div>
+
+      @for (p of pieces(); track p._id; let i = $index) {
+        <div class="line-item" [id]="'piece-' + (i + 1)" [class.is-out]="excluded().has(p._id)">
+          <span class="display italic line-item__n">{{ i + 1 }}</span>
+          @if (p.imageUrls[0]) {
+            <img class="line-item__img" [src]="p.imageUrls[0]" alt="" />
+          } @else {
+            <span class="line-item__img mood mood--{{ pieceMood(p) }}"></span>
+          }
+          <a class="line-item__name" [routerLink]="['/shop', p._id]">
+            <span class="display">{{ p.name }}</span>
+            @if (p.stock < 1) { <span class="label label--small">Sold out</span> }
+          </a>
+          <span class="line-item__price">{{ p.priceCents | price: p.currency }}</span>
+          <label class="line-item__check">
+            <input type="checkbox" [checked]="!excluded().has(p._id)" (change)="toggle(p)" /> Include
+          </label>
+        </div>
+      } @empty {
+        <p class="muted">The pieces of this room are not in the shop any more.</p>
+      }
+
+      <div class="total">
+        <span class="label label--ink">The look, complete</span>
+        <span class="display total__price">{{ total() | price: currency() }}</span>
+      </div>
+
+      @if (message(); as m) {
+        <p class="note" [class.note--error]="!m.ok" role="status">{{ m.text }}</p>
+      }
+
+      @if (isClient()) {
+        <div class="buttons">
+          <button type="button" class="btn" (click)="addLookToBag()" [disabled]="busy() || !included().length">Add the look to bag</button>
+          <button type="button" class="btn btn--ghost" (click)="openProjects()" [attr.aria-expanded]="choosing()"
+                  [disabled]="busy() || !included().length">Add to a project</button>
+        </div>
+        @if (choosing()) {
+          <div class="chooser">
+            <span class="label">Choose a project</span>
+            @if (projects(); as list) {
+              @for (p of list; track p._id) {
+                <button type="button" class="chooser__item" (click)="addToProject(p)" [disabled]="busy()">
+                  <span class="display">{{ p.name }}</span><span class="label label--small">Add here →</span>
+                </button>
+              }
+              <a class="chooser__item" routerLink="/studio/new" [queryParams]="{ look: l._id }">
+                <span class="display italic">A new project</span><span class="label label--small">Start →</span>
+              </a>
+            } @else {
+              <p class="muted">Loading your projects…</p>
+            }
+          </div>
+        }
+      }
+    </section>
+  </div>
+} @else if (notFound()) {
+  <section class="missing">
+    <h1 class="display">This room is <span class="italic">not here</span></h1>
+    <a class="line" routerLink="/discover">Back to Discover</a>
+  </section>
+} @else {
+  <p class="missing muted" aria-live="polite">Loading…</p>
+}

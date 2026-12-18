@@ -1,0 +1,175 @@
+// Shared look of the pages inside the designer, atelier and admin spaces (DesignerDash / Vendor / AdminDash mockups).
+@use 'tokens' as t;
+
+.label {
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+  text-decoration: none;
+  &--ink { color: t.$ink; }
+  &--small { font-size: 9px; }
+}
+.small { font-size: 13px; }
+.muted { color: t.$text-muted; }
+.danger { color: t.$danger; }
+.ok { color: t.$success; }
+
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.head__titles { display: flex; flex-direction: column; gap: 14px; }
+.head__buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.title { font-size: clamp(44px, 6vw, 72px); line-height: 0.92; }
+.subtitle { font-size: 36px; line-height: 1; }
+
+// Smaller buttons than on the shop pages
+.b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: t.$touch-target;
+  padding: 0 22px;
+  border: 1px solid t.$ink;
+  background: t.$ink;
+  color: t.$bone;
+  font: t.$weight-regular 10px t.$font-body;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  &:disabled { opacity: 0.45; cursor: default; }
+  &--ghost { background: transparent; color: t.$ink; }
+  &--danger { background: transparent; color: t.$danger; border-color: t.$danger; }
+}
+
+.link {
+  min-height: t.$touch-target;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: t.$weight-regular 10px t.$font-body;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$ink;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  &--muted { color: t.$text-muted; }
+  &--danger { color: t.$danger; }
+}
+
+// Key figures in a row
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  border-top: 1px solid t.$line-strong;
+  border-bottom: 1px solid t.$line;
+}
+.kpi {
+  padding: 28px 24px 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  &__value { font-size: 44px; line-height: 1; }
+  &__note { font-size: 12px; color: t.$text-muted; }
+  &--alert .kpi__value { color: t.$admin-gold; }
+}
+
+.cols { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; > * { flex: 1 1 360px; min-width: 0; } }
+.section { display: flex; flex-direction: column; gap: 20px; }
+.section__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+
+.card { padding: 24px; background: t.$paper; display: flex; flex-direction: column; gap: 16px; }
+
+// Tables scroll sideways on phones
+.table-wrap { overflow-x: auto; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  th {
+    padding: 0 16px 14px 0;
+    font-size: 9px;
+    font-weight: t.$weight-regular;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: t.$text-muted;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td { padding: 16px 16px 16px 0; border-top: 1px solid t.$line; vertical-align: middle; }
+}
+.thumb { display: inline-block; width: 44px; height: 44px; vertical-align: middle; margin-right: 14px; object-fit: cover; }
+.meter { display: inline-flex; width: 80px; height: 3px; margin-right: 10px; vertical-align: middle; background: t.$line; span { background: t.$ink; } }
+
+.tabs { display: flex; gap: 0 32px; flex-wrap: wrap; border-bottom: 1px solid t.$line; }
+.tab {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: t.$weight-regular 10px t.$font-body;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+  cursor: pointer;
+  &.is-on { color: t.$ink; border-bottom-color: t.$ink; }
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid currentColor;
+  font-size: 9px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  &[data-tone='ok'] { color: t.$success; }
+  &[data-tone='bad'] { color: t.$danger; }
+  &[data-tone='wait'] { color: t.$ink; }
+  &[data-tone='off'] { color: t.$text-muted; }
+  &[data-tone='gold'] { color: #9a7a4c; }
+}
+
+.notice { padding: 14px 18px; border-left: 2px solid t.$success; background: rgba(79, 107, 74, 0.08); font-size: 14px; }
+.notice--error { border-left-color: t.$danger; background: rgba(138, 59, 47, 0.06); color: t.$danger; }
+.empty { padding: 32px 0; color: t.$text-muted; }
+
+// Form sections (ProfileEdit / PieceEdit mockups): title on the left, fields on the right
+.form-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 64px;
+  padding-top: 36px;
+  border-top: 1px solid t.$line;
+  &__intro { flex: 1 1 220px; max-width: 300px; display: flex; flex-direction: column; gap: 10px; h2 { font-size: 26px; } span { font-size: 13px; line-height: 1.6; color: t.$text-muted; } }
+  &__fields { flex: 3 1 420px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px 40px; }
+}
+.wide { grid-column: 1 / -1; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  min-height: t.$touch-target;
+  padding: 0 18px;
+  border: 1px solid t.$line-strong;
+  background: transparent;
+  font: t.$weight-light 14px t.$font-body;
+  color: t.$ink;
+  cursor: pointer;
+  &.is-on { background: t.$ink; border-color: t.$ink; color: t.$bone; }
+  &:disabled:not(.is-on) { opacity: 0.4; cursor: default; }
+}
+
+// Small blocks used on the overview pages
+.request { display: flex; flex-direction: column; gap: 6px; }
+.request__name { font-size: 24px; }
+.agenda { display: flex; gap: 24px; align-items: center; padding: 18px 0; border-top: 1px solid t.$line; }
+.agenda__when { flex: 0 0 90px; display: flex; flex-direction: column; gap: 4px; }
+.agenda__time { font-size: 28px; }
+.agenda__who { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.photo-slot { display: flex; align-items: center; gap: 16px; }
+.photo-slot__round { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 50%; }
+.photo-slot__wide { flex: 0 0 120px; width: 120px; height: 72px; }
+label.chip { display: inline-flex; align-items: center; }

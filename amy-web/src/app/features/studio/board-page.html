@@ -1,0 +1,329 @@
+<!-- Studio mockup: the moodboard of one project -->
+@if (project(); as p) {
+  <div class="studio">
+    <header class="top">
+      <div class="top__left">
+        <a routerLink="/" class="display top__logo">AMY</a>
+        <span class="top__rule" aria-hidden="true"></span>
+        <div class="top__name">
+          <a class="label label--light" routerLink="/studio">My projects</a>
+          <span class="display italic top__title">{{ p.name }}</span>
+        </div>
+        @if (readOnly()) {
+          <span class="label label--light">Shared with you · view only</span>
+        } @else {
+          <span class="label label--light" aria-live="polite">
+            @switch (saveState()) {
+              @case ('saving') { Saving… }
+              @case ('error') { <span class="warn">Not saved — check your connection</span> }
+              @default { Saved }
+            }
+          </span>
+        }
+      </div>
+      @if (!readOnly()) {
+        <div class="top__buttons">
+          <button type="button" class="tb" (click)="undo()" [disabled]="!canUndo()">Undo</button>
+          <a class="tb" routerLink="/designers">Share with a designer</a>
+          <button type="button" class="tb tb--solid" (click)="boardToBag()">Add board to bag</button>
+        </div>
+      }
+    </header>
+
+    @if (message(); as m) {
+      <p class="banner" [class.banner--error]="!m.ok" role="status">
+        {{ m.text }} <button type="button" class="banner__close" (click)="message.set(null)" aria-label="Close">×</button>
+      </p>
+    }
+
+    <div class="body">
+      <!-- ── Left: things to add ── -->
+      @if (!readOnly()) {
+        <aside class="lib" aria-label="Add to the moodboard">
+          <div class="tools" role="tablist">
+            @for (t of tools; track t.id) {
+              <button type="button" class="tool" role="tab" [class.is-on]="tool() === t.id" [attr.aria-selected]="tool() === t.id"
+                      (click)="tool.set(t.id)">{{ t.label }}</button>
+            }
+          </div>
+
+          @switch (tool()) {
+            @case ('pieces') {
+              <label>
+                <span class="visually-hidden">Search the collection</span>
+                <input class="field__input" type="search" placeholder="Search the collection"
+                       [value]="search()" (input)="search.set($any($event.target).value)" />
+              </label>
+              <div class="shelves">
+                <button type="button" class="shelf" [class.is-on]="shelf() === 'all'" (click)="shelf.set('all')">All</button>
+                <button type="button" class="shelf" [class.is-on]="shelf() === 'favorites'" (click)="shelf.set('favorites')">Favorites</button>
+                @for (c of categories(); track c._id) {
+                  <button type="button" class="shelf" [class.is-on]="shelf() === c._id" (click)="shelf.set(c._id)">{{ c.name }}</button>
+                }
+              </div>
+              <div class="lib__list">
+                @for (item of library(); track item._id) {
+                  <div class="lib__row">
+                    @if (item.imageUrls[0]) {
+                      <img class="lib__img" [src]="item.imageUrls[0]" alt="" />
+                    } @else {
+                      <span class="lib__img mood mood--{{ pieceMood(item._id) }}"></span>
+                    }
+                    <div class="lib__text">
+                      <span class="display">{{ item.name }}</span>
+                      <span class="small muted">{{ item.priceCents | price: item.currency }}</span>
+                    </div>
+                    <button type="button" class="plus" (click)="addPiece(item)" [attr.aria-label]="'Add ' + item.name + ' to the board'">+</button>
+                  </div>
+                } @empty {
+                  <p class="small muted">Nothing here yet.</p>
+                }
+              </div>
+            }
+            @case ('photos') {
+              <div class="cut">
+                <p class="small muted">Photograph a piece you own or saw in a shop. Amy removes the background so it sits on your board like a cut-out.</p>
+                <label class="cut__check">
+                  <input type="checkbox" [checked]="cutBackground()" (change)="cutBackground.set($any($event.target).checked)" [disabled]="!!photoStep()" />
+                  Remove the background automatically
+                </label>
+                <label class="b cut__button" [class.is-busy]="!!photoStep()">
+                  {{ photoStep() ? 'Working…' : 'Choose a photo' }}
+                  <input #photoPicker type="file" class="visually-hidden" [accept]="photoAccept" [disabled]="!!photoStep()" (change)="addPhoto(photoPicker)" />
+                </label>
+                @if (photoStep(); as s) {
+                  <div class="cut__status" role="status">
+                    <span class="small">{{ stepLabels[s] }}{{ s === 'downloading' && photoProgress() ? ' ' + photoProgress() + '%' : '' }}</span>
+                    <span class="cut__bar"><span [style.width.%]="s === 'downloading' ? photoProgress() : s === 'sending' ? 100 : 60" [class.is-moving]="s !== 'downloading'"></span></span>
+                  </div>
+                }
+                @if (photoError(); as e) { <p class="small cut__error" role="alert">{{ e }}</p> }
+                <p class="small muted">It all happens on your computer. The first time takes longer: the browser downloads the AI tool once. JPG, PNG or WebP.</p>
+              </div>
+            }
+            @case ('images') {
+              <p class="small muted">Rooms from Discover, to set the mood.</p>
+              <div class="lib__list">
+                @for (l of looks(); track l._id) {
+                  <div class="lib__row">
+                    <span class="lib__img mood mood--{{ lookMood(l._id) }}"></span>
+                    <div class="lib__text"><span class="display">{{ l.title }}</span><span class="small muted">{{ l.style }}</span></div>
+                    <button type="button" class="plus" (click)="addLook(l)" [attr.aria-label]="'Add ' + l.title + ' to the board'">+</button>
+                  </div>
+                }
+              </div>
+            }
+            @case ('colors') {
+              <div class="swatches">
+                @for (c of tones; track c.name) {
+                  <button type="button" class="swatch" (click)="addColor(c.hex, c.name)" [attr.aria-label]="'Add the color ' + c.name">
+                    <span class="swatch__chip" [style.background]="c.hex"></span>{{ c.name }}
+                  </button>
+                }
+              </div>
+              <div class="custom">
+                <label class="small">Your own color <input type="color" [value]="customColor()" (input)="customColor.set($any($event.target).value)" /></label>
+                <button type="button" class="btn btn--ghost btn--small" (click)="addColor(customColor(), customColor())">Add</button>
+              </div>
+            }
+            @case ('notes') {
+              <label class="field">
+                <span class="label">A note for the board</span>
+                <textarea class="field__input" rows="4" maxlength="2000" placeholder="Keep the mouldings white…"
+                          [value]="noteText()" (input)="noteText.set($any($event.target).value)"></textarea>
+              </label>
+              <button type="button" class="btn btn--small" (click)="addNote()" [disabled]="!noteText().trim()">Add the note</button>
+            }
+          }
+          <p class="small muted">Press + to place it on the board, then drag it where you like. Arrow keys move the selected item.</p>
+        </aside>
+      }
+
+      <!-- ── Middle: the board ── -->
+      <main class="canvas" aria-label="Moodboard" (pointerdown)="selected.set(null)">
+        @if (cutError(); as e) {
+          <p class="cut-error" role="alert">{{ e }} <button type="button" (click)="cutError.set(null)" aria-label="Close">✕</button></p>
+        }
+        <div class="board" [style.width.px]="boardWidth" [style.height.px]="boardHeight()"
+             (pointermove)="pointerMove($event)" (pointerup)="pointerUp()" (pointercancel)="pointerUp()">
+          @for (item of items(); track $index; let i = $index) {
+            @let pc = piece(item);
+            <div class="item" [class]="'item--' + item.type" [class.item--cutout]="isCutout(item) || isCutPiece(item)" [class.is-selected]="selected() === i"
+                 [style.left.px]="item.x" [style.top.px]="item.y" [style.width.px]="item.width" [style.height.px]="item.height"
+                 [style.z-index]="item.z" [style.--rot]="(item.rotation ?? 0) + 'deg'" [class.is-flipped]="item.flipped"
+                 tabindex="0" role="group" [attr.aria-label]="label(item)"
+                 (pointerdown)="pointerDown($event, i, 'move')" (keydown)="key($event, i)" (focus)="selected.set(i)">
+              @switch (item.type) {
+                @case ('furniture') {
+                  @if (item.imageUrl) {
+                    <img class="item__cutout item__cutout--piece" [src]="item.imageUrl" [alt]="pc?.name ?? ''" draggable="false" />
+                  } @else if (pc?.imageUrls?.[0]) {
+                    <img class="item__img" [src]="pc!.imageUrls[0]" alt="" draggable="false" />
+                  } @else {
+                    <span class="item__img mood mood--{{ pieceMood(pc?._id ?? '') }}"></span>
+                  }
+                  <!-- No caption once the background is removed: only the piece itself stays on the board -->
+                  @if (!item.imageUrl) {
+                    <span class="item__caption">
+                      <span class="display">{{ pc?.name ?? 'A piece' }}</span>
+                      <span class="small muted">{{ pc ? price(pc.priceCents) : '' }}</span>
+                    </span>
+                  }
+                }
+                @case ('image') {
+                  @if (isCutout(item)) {
+                    <img class="item__cutout" [src]="item.imageUrl" [alt]="photoName(item)" draggable="false" />
+                  } @else if (item.imageUrl || lookOf(item)?.imageUrls?.[0]) {
+                    <img class="item__fill" [src]="item.imageUrl || lookOf(item)!.imageUrls[0]" alt="" draggable="false" />
+                  } @else {
+                    <span class="item__fill mood mood--{{ lookMood(lookOf(item)?._id ?? 'x') }}"></span>
+                  }
+                  @if (!isCutout(item)) {
+                    <span class="item__credit">{{ item.design ? 'Inspiration — ' : 'Your photo — ' }}{{ item.label || lookOf(item)?.title }}</span>
+                  }
+                }
+                @case ('color') {
+                  <span class="label">Color</span>
+                  <span class="item__chip" [style.background]="item.colorHex"></span>
+                  <span class="small muted">{{ item.label }} · {{ item.colorHex }}</span>
+                }
+                @case ('note') {
+                  <span class="label label--light">Note</span>
+                  <p class="display italic item__note">{{ item.text }}</p>
+                }
+                @default {
+                  <span class="small muted">{{ item.label || item.type }}</span>
+                }
+              }
+
+              @if (isCutting(item)) {
+                <span class="item__busy" role="status">Removing the background…</span>
+              }
+              @if (selected() === i && !readOnly()) {
+                <div class="item__tools" (pointerdown)="$event.stopPropagation()">
+                  <button type="button" class="mini" (click)="toFront(i)" aria-label="Bring to front" title="Bring to front">⧉</button>
+                  <button type="button" class="mini" (click)="turn(i, -15)" aria-label="Turn left" title="Turn left">↺</button>
+                  <button type="button" class="mini" (click)="turn(i, 15)" aria-label="Turn right" title="Turn right">↻</button>
+                  <button type="button" class="mini" (click)="flip(i)" aria-label="Mirror" title="Mirror (flip left-right)">⇋</button>
+                  @if (pc?.imageUrls?.[0] && !item.imageUrl) {
+                    <button type="button" class="mini" (click)="cutPiece(pc!._id, pc!.imageUrls[0])" aria-label="Remove the background" title="Remove the background">✂</button>
+                  } @else if (pc && item.imageUrl) {
+                    <button type="button" class="mini" (click)="uncutPiece(i)" aria-label="Show the original photo" title="Show the original photo">▢</button>
+                  } @else if (item.type === 'image' && item.imageUrl && !item.design && !isCutout(item)) {
+                    <button type="button" class="mini" (click)="cutPhoto(i)" aria-label="Remove the background" title="Remove the background">✂</button>
+                  }
+                  @if (pc) {
+                    <a class="mini" [routerLink]="['/shop', pc._id]" aria-label="View piece" title="View piece">↗</a>
+                  }
+                  <button type="button" class="mini" (click)="remove(i)" aria-label="Remove from board" title="Remove">✕</button>
+                </div>
+                <span class="item__resize" (pointerdown)="pointerDown($event, i, 'resize')" aria-hidden="true"></span>
+                <span class="item__rotate" (pointerdown)="pointerDown($event, i, 'rotate')" title="Drag to turn" aria-hidden="true">↻</span>
+              }
+            </div>
+          } @empty {
+            <p class="board__empty muted">
+              @if (readOnly()) { The board is empty. } @else { Your board is empty. Add a piece, a room from Discover, a color or a note. }
+            </p>
+          }
+        </div>
+      </main>
+
+      <!-- ── Right: budget ── -->
+      <aside class="money" aria-label="Budget">
+        <div class="money__row">
+          <span class="label label--ink">Budget</span>
+          @if (!readOnly()) {
+            <button type="button" class="link" (click)="editingBudget.set(!editingBudget())">{{ editingBudget() ? 'Close' : 'Edit' }}</button>
+          }
+        </div>
+        @if (editingBudget()) {
+          <form class="inline" [formGroup]="budgetForm" (ngSubmit)="saveBudget()">
+            <label class="field">
+              <span class="label">Planned for this room ({{ currency() }})</span>
+              <input class="field__input" formControlName="amount" inputmode="numeric" />
+            </label>
+            <button type="submit" class="btn btn--small">Save</button>
+          </form>
+        } @else {
+          <div class="money__big">
+            <span class="display">{{ budget() ? price(budget()) : '—' }}</span>
+            <span class="small muted">Planned for this room</span>
+          </div>
+        }
+
+        <div class="split" role="img"
+             [attr.aria-label]="'Spent ' + price(spent()) + ', on the board ' + price(onBoard()) + ', remaining ' + price(remaining())">
+          <span class="split__spent" [style.width.%]="bar().spent"></span>
+          <span class="split__board" [style.width.%]="bar().board"></span>
+        </div>
+
+        <div class="sums">
+          <div><span class="key"><span class="key__dot key__dot--spent"></span>Spent</span><span>{{ price(spent()) }}</span></div>
+          <div><span class="key"><span class="key__dot key__dot--board"></span>On the board</span><span>{{ price(onBoard()) }}</span></div>
+          <div class="sums__left" [class.is-over]="remaining() < 0">
+            <span>{{ remaining() < 0 ? 'Over budget' : 'Remaining' }}</span><span class="display">{{ price(remaining()) }}</span>
+          </div>
+        </div>
+
+        @if (!readOnly()) {
+          <label class="field">
+            <span class="label">Status</span>
+            <select class="field__input" [value]="p.status" (change)="setStatus($any($event.target).value)">
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ statusLabels[s] }}</option>
+              }
+            </select>
+          </label>
+        }
+
+        <div class="expenses">
+          <div class="money__row">
+            <span class="label label--ink">Expenses</span>
+            @if (!readOnly()) {
+              <button type="button" class="link link--caps" (click)="addingExpense.set(!addingExpense())">{{ addingExpense() ? 'Close' : '+ Add' }}</button>
+            }
+          </div>
+          @if (addingExpense()) {
+            <form class="inline inline--col" [formGroup]="expenseForm" (ngSubmit)="addExpense()" novalidate>
+              <label class="field"><span class="label">What</span><input class="field__input" formControlName="label" placeholder="Plaster repair" /></label>
+              <label class="field">
+                <span class="label">Kind</span>
+                <select class="field__input" formControlName="category">
+                  @for (c of expenseCategories; track c) { <option [value]="c">{{ categoryLabel(c) }}</option> }
+                </select>
+              </label>
+              <label class="field"><span class="label">Amount ({{ currency() }})</span><input class="field__input" formControlName="amount" inputmode="decimal" /></label>
+              <label class="check"><input type="checkbox" formControlName="paid" /> Already paid</label>
+              @if (expenseForm.touched && expenseForm.invalid) {
+                <span class="field__error">Please fill in what it is and the amount.</span>
+              }
+              <button type="submit" class="btn btn--small">Add the expense</button>
+            </form>
+          }
+          @for (e of expenses(); track e._id) {
+            <div class="expense">
+              <div class="expense__text">
+                <span>{{ e.label }}</span>
+                <span class="small muted">{{ categoryLabel(e.category) }} · {{ e.date | date: 'd MMM' }}{{ e.paid ? '' : ' · to pay' }}</span>
+              </div>
+              <span>{{ price(e.amountCents) }}</span>
+              @if (!readOnly()) {
+                <button type="button" class="expense__x" (click)="removeExpense(e)" [attr.aria-label]="'Remove ' + e.label">×</button>
+              }
+            </div>
+          } @empty {
+            <p class="small muted">No expense yet.</p>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+} @else if (notFound()) {
+  <section class="missing">
+    <h1 class="display">This project is <span class="italic">not here</span></h1>
+    <a class="line" routerLink="/studio">Back to your projects</a>
+  </section>
+} @else {
+  <p class="missing muted" aria-live="polite">Opening the board…</p>
+}

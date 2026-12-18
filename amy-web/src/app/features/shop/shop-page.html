@@ -1,0 +1,148 @@
+<!-- Shop mockup -->
+<section class="intro">
+  <div class="intro__left">
+    <nav aria-label="Breadcrumb" class="crumbs">
+      <a routerLink="/">Amy</a> — <a routerLink="/shop">Collections</a>
+      @if (category(); as c) { — {{ c.name }} }
+    </nav>
+    <h1 class="display intro__title">{{ title() }}</h1>
+  </div>
+  <p class="intro__text">{{ intro() }}</p>
+</section>
+
+<div class="bar">
+  <div class="bar__inner">
+    <div class="bar__filters">
+      <button type="button" class="filter" [class.is-open]="panelOpen()" [attr.aria-expanded]="panelOpen()"
+              aria-controls="filter-panel" (click)="panelOpen.set(!panelOpen())">
+        Filter
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path [attr.d]="panelOpen() ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'"></path>
+        </svg>
+      </button>
+      @for (c of categories(); track c._id) {
+        <a class="filter" [routerLink]="[]" [queryParams]="{ category: selected().category === c.slug ? null : c.slug }"
+           queryParamsHandling="merge" [class.is-open]="selected().category === c.slug">{{ c.name }}</a>
+      }
+    </div>
+    <div class="bar__tools">
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path>
+      </svg>
+      <input type="search" [value]="searchText()" (input)="search($any($event.target).value)"
+             placeholder="Search a piece, a material…" aria-label="Search the collections" />
+    </label>
+    <div class="density" role="group" aria-label="Pieces per row">
+      @for (d of densities; track d.n) {
+        <button type="button" class="density__btn" [class.is-on]="density() === d.n" [attr.aria-pressed]="density() === d.n"
+                (click)="setDensity(d.n)" [attr.aria-label]="d.n + ' per row'" [title]="d.n + ' per row'">
+          @for (bar of d.bars; track bar) { <i></i> }
+        </button>
+      }
+    </div>
+    <label class="filter sort">
+      Sort
+      <select [value]="selected().sort" (change)="sortBy($any($event.target).value)">
+        @for (s of sorts; track s.value) {
+          <option [value]="s.value">{{ s.label }}</option>
+        }
+      </select>
+    </label>
+    </div>
+  </div>
+
+  @if (panelOpen()) {
+    <div class="panel" id="filter-panel">
+      <div class="panel__inner">
+        <fieldset class="panel__col">
+          <legend class="label">Style</legend>
+          @for (s of styles; track s) {
+            <label class="check"><input type="checkbox" [checked]="selected().style === s" (change)="toggle('style', s)" />{{ s }}</label>
+          }
+        </fieldset>
+        <fieldset class="panel__col">
+          <legend class="label">Material</legend>
+          @for (m of materials; track m) {
+            <label class="check"><input type="checkbox" [checked]="selected().material === m" (change)="toggle('material', m)" />{{ m }}</label>
+          }
+        </fieldset>
+        <fieldset class="panel__col">
+          <legend class="label">Tone</legend>
+          <div class="tones">
+            @for (t of tones; track t.name) {
+              <button type="button" class="tone" [style.background]="t.hex" [attr.aria-label]="t.name" [title]="t.name"
+                      [attr.aria-pressed]="selected().color === t.name" (click)="toggle('color', t.name)"></button>
+            }
+          </div>
+        </fieldset>
+        <fieldset class="panel__col">
+          <legend class="label">Price</legend>
+          @for (p of prices; track p.key) {
+            <label class="check"><input type="checkbox" [checked]="selected().price === p.key" (change)="toggle('price', p.key)" />{{ p.label }}</label>
+          }
+        </fieldset>
+      </div>
+    </div>
+  }
+</div>
+
+<div class="status">
+  <div class="chips">
+    @for (chip of chips(); track chip.key) {
+      <button type="button" class="chip" (click)="remove(chip.key)" [attr.aria-label]="'Remove filter ' + chip.label">
+        {{ chip.label }}<span aria-hidden="true">×</span>
+      </button>
+    }
+    @if (chips().length > 1) {
+      <button type="button" class="clear" (click)="clearAll()">Clear all</button>
+    }
+  </div>
+  <span class="label" aria-live="polite">{{ firstLoad() ? 'Loading…' : total() + (total() === 1 ? ' piece' : ' pieces') }}</span>
+</div>
+
+<main class="grid grid--{{ density() }}">
+  @if (error()) {
+    <p class="message" role="alert">{{ error() }}</p>
+  } @else if (!loading() && products().length === 0) {
+    <div class="message">
+      <p class="display">Nothing here <span class="italic">yet.</span></p>
+      <p>No piece matches these filters. Try removing one.</p>
+      @if (chips().length) {
+        <button type="button" class="line" (click)="clearAll()">Clear the filters</button>
+      }
+    </div>
+  } @else {
+    @for (p of firstRow(); track p._id) {
+      <app-product-card [product]="p" [height]="cardHeight()" [quickable]="true" (quickView)="quick.set($event)" />
+    }
+
+    @if (products().length >= 3) {
+      <a routerLink="/" class="edit mood mood--salon">
+        <span class="label edit__caption">The Quiet Collection</span>
+        <span class="display edit__title">Twelve pieces for <span class="italic">slow evenings</span></span>
+        <span class="line">Discover the edit</span>
+      </a>
+    }
+
+    @for (p of rest(); track p._id) {
+      <app-product-card [product]="p" [height]="cardHeight()" [quickable]="true" (quickView)="quick.set($event)" />
+    }
+
+    @if (total() > 0) {
+      <div class="more">
+        <span>Showing {{ products().length }} of {{ total() }}</span>
+        <span class="more__bar"><span [style.width.%]="progress()"></span></span>
+        @if (products().length < total()) {
+          <button type="button" class="line" (click)="loadMore()" [disabled]="loading()">
+            {{ loading() ? 'Loading…' : 'Load more pieces' }}
+          </button>
+        }
+      </div>
+    }
+  }
+</main>
+
+@if (quick(); as p) {
+  <app-quick-view [product]="p" (closed)="quick.set(null)" />
+}

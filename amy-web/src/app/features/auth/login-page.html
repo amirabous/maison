@@ -1,0 +1,52 @@
+<!-- From the SignIn mockup -->
+<section class="auth">
+  <div class="auth__visual mood mood--walnut">
+    <a routerLink="/" class="auth__logo">AMY</a>
+    <div class="auth__quote">
+      <p class="display">Welcome <span class="italic">back.</span></p>
+      <span class="photo-credit">Photograph — library in walnut and brass</span>
+    </div>
+  </div>
+
+  <div class="auth__main">
+    <form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-auth-tabs active="login" />
+      <h1 class="display auth__title">Sign <span class="italic">in</span></h1>
+
+      <label class="field">
+        <span class="caption muted">Email</span>
+        <input class="field__input" type="email" formControlName="email" autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field__error">Please enter a valid email</span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="caption muted">Password</span>
+        <input class="field__input" type="password" formControlName="password" autocomplete="current-password"
+               placeholder="Your password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field__error">Please enter your password</span>
+        }
+      </label>
+
+      <div class="auth__row">
+        <label class="auth__check"><input type="checkbox" formControlName="keepSignedIn" />Keep me signed in</label>
+        <a routerLink="/forgot-password">Forgotten password?</a>
+      </div>
+
+      @if (resetDone) {
+        <p class="auth__alert auth__alert--ok" role="status">Your new password is saved. You can sign in with it now.</p>
+      }
+      @if (error()) {
+        <p class="auth__alert" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn--tall" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+      <p class="auth__or caption">or</p>
+      <app-google-button [disabled]="busy()" (pressed)="google()" />
+
+      <p class="auth__footer">New to Amy? <a routerLink="/signup">Create an account</a></p>
+    </form>
+  </div>
+</section>

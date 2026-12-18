@@ -1,0 +1,80 @@
+<!-- Favorites mockup -->
+<div class="page">
+  <app-my-amy-menu />
+
+  <main class="main">
+    <h1 class="display title">Kept <span class="italic">close</span></h1>
+
+    <div class="tabs" role="tablist" aria-label="Kind of favorite">
+      @for (t of tabs(); track t.id) {
+        <button type="button" role="tab" class="tab" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">
+          {{ t.label }} · {{ t.count }}
+        </button>
+      }
+    </div>
+
+    @if (message(); as m) {
+      <p class="message" [class.ok]="m.ok" [attr.role]="m.ok ? 'status' : 'alert'">
+        {{ m.text }} @if (m.ok) { <a routerLink="/cart">View my bag</a> }
+      </p>
+    }
+
+    @if (!favorites()) {
+      <p class="muted" aria-live="polite">Loading…</p>
+    } @else {
+      <div class="grid" role="tabpanel">
+        @for (f of shown(); track f.id) {
+          <div class="fav">
+            @switch (f.targetType) {
+              @case ('product') {
+                <div class="fav__img mood mood--{{ mood(f) }}" [class.is-dark]="dark(f)">
+                  @if (f.item?.imageUrls?.[0]) { <img [src]="f.item!.imageUrls![0]" [alt]="f.item!.name" /> }
+                  <a class="fav__link" [routerLink]="['/shop', f.targetId]" [attr.aria-label]="f.item?.name"></a>
+                  <button type="button" class="heart" (click)="remove(f)" [attr.aria-label]="'Remove ' + f.item?.name + ' from favorites'">♥</button>
+                </div>
+                <div class="fav__row">
+                  <a class="display fav__name" [routerLink]="['/shop', f.targetId]">{{ f.item?.name || 'A removed piece' }}</a>
+                  <span class="fav__price">{{ f.item?.priceCents | price: f.item?.currency }}</span>
+                </div>
+                @if (f.item?.status !== 'active') {
+                  <span class="fav__note danger">No longer available</span>
+                }
+                <div class="fav__actions">
+                  <button type="button" class="mini" (click)="addToBag(f)" [disabled]="busy() === f.id || f.item?.status !== 'active'">
+                    {{ busy() === f.id ? 'Adding…' : 'Add to bag' }}
+                  </button>
+                  <a class="mini" routerLink="/studio">To a project</a>
+                </div>
+              }
+              @case ('design') {
+                <div class="fav__img mood mood--{{ mood(f) }}" [class.is-dark]="dark(f)">
+                  @if (f.item?.imageUrls?.[0]) { <img [src]="f.item!.imageUrls![0]" [alt]="f.item!.title" /> }
+                  <button type="button" class="heart" (click)="remove(f)" [attr.aria-label]="'Remove ' + f.item?.title + ' from favorites'">♥</button>
+                </div>
+                <a class="display fav__name" [routerLink]="['/discover', f.targetId]">{{ f.item?.title || 'A removed room' }}</a>
+                <div class="fav__actions"><a class="mini" routerLink="/discover">Discover more rooms</a></div>
+              }
+              @case ('designer') {
+                <div class="fav__img fav__img--round mood mood--{{ mood(f) }}">
+                  <button type="button" class="heart" (click)="remove(f)" [attr.aria-label]="'Remove ' + f.item?.name + ' from favorites'">♥</button>
+                </div>
+                <a class="display fav__name" [routerLink]="['/designers', f.targetId]">{{ f.item?.name || 'A designer' }}</a>
+                <span class="fav__note">{{ f.item?.designerProfile?.city }}</span>
+                <div class="fav__actions"><a class="mini" [routerLink]="['/designers', f.targetId]">Book a consultation</a></div>
+              }
+            }
+          </div>
+        } @empty {
+          <div class="empty">
+            <p>Nothing kept here yet. Tap “Save to favorites” on anything you like.</p>
+            @switch (tab()) {
+              @case ('designer') { <a class="line" routerLink="/designers">Meet the designers</a> }
+              @case ('design') { <a class="line" routerLink="/discover">Discover rooms</a> }
+              @default { <a class="line" routerLink="/shop">Explore the collections</a> }
+            }
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

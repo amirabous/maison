@@ -1,0 +1,25 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+
+# Secrets
+.env
+*.local.yml
+
+
+# Frontend
+amy-web/node_modules/
+amy-web/dist/
+amy-web/.angular/
+
+# Express backend
+amy-express/node_modules/
+amy-express/dist/
+amy-express/.cache/
+
+# Secret key files
+secrets/
+*service-account*.json

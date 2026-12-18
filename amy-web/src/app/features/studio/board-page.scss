@@ -1,0 +1,320 @@
+// From the Studio mockup: dark top bar, library | board | budget.
+@use 'tokens' as t;
+
+:host { display: block; }
+
+.label {
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+  text-decoration: none;
+  &--light { font-size: 9px; color: rgba(236, 232, 225, 0.55); }
+  &--ink { color: t.$ink; }
+}
+.small { font-size: 12px; }
+
+.studio { min-height: 100vh; display: flex; flex-direction: column; background: t.$bone; }
+
+// ── Top bar ─────────────────────────────────────────────────────────────────
+.top {
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 20px;
+  flex-wrap: wrap;
+  background: t.$night;
+  color: t.$bone;
+  @media (max-width: 600px) { padding: 14px t.$gutter-phone; }
+}
+.top__left { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
+.top__logo { font-size: 22px; letter-spacing: 0.45em; text-decoration: none; color: t.$bone; }
+.top__rule { width: 1px; height: 28px; background: rgba(236, 232, 225, 0.2); }
+.top__name { display: flex; flex-direction: column; gap: 2px; }
+.top__title { font-size: 22px; }
+.top__buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.warn { color: #e0a092; }
+
+.tb {
+  display: inline-flex;
+  align-items: center;
+  min-height: t.$touch-target;
+  padding: 0 18px;
+  border: 1px solid rgba(236, 232, 225, 0.3);
+  background: none;
+  color: t.$bone;
+  font: t.$weight-regular 10px t.$font-body;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  &:hover:not(:disabled) { border-color: t.$bone; color: #fff; }
+  &:disabled { opacity: 0.4; cursor: default; }
+  &--solid { background: t.$bone; border-color: t.$bone; color: t.$ink; &:hover:not(:disabled) { background: #fff; color: t.$ink; } }
+}
+
+.banner {
+  padding: 12px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(79, 107, 74, 0.12);
+  font-size: 14px;
+  &--error { background: rgba(138, 59, 47, 0.1); color: t.$danger; }
+}
+.banner__close { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; cursor: pointer; color: inherit; }
+
+.body { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: stretch; }
+
+// ── Library ─────────────────────────────────────────────────────────────────
+.lib {
+  flex: 1 1 280px;
+  max-width: 300px;
+  padding: 0 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-right: 1px solid t.$line;
+  @media (max-width: 700px) { max-width: none; border-right: 0; border-bottom: 1px solid t.$line; padding-inline: t.$gutter-phone; }
+}
+.tools { display: flex; gap: 18px; flex-wrap: wrap; border-bottom: 1px solid t.$line; }
+.tool {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: t.$weight-regular 10px t.$font-body;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+  cursor: pointer;
+  &.is-on { color: t.$ink; border-bottom-color: t.$ink; }
+}
+.shelves { display: flex; gap: 4px 16px; flex-wrap: wrap; }
+.shelf {
+  min-height: 32px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: t.$weight-regular 9px t.$font-body;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+  cursor: pointer;
+  &.is-on { color: t.$ink; border-bottom-color: t.$ink; }
+}
+.lib__list { display: flex; flex-direction: column; gap: 14px; max-height: 560px; overflow-y: auto; @media (max-width: 700px) { max-height: 320px; } }
+.lib__row { display: flex; gap: 14px; align-items: center; }
+.lib__img { flex: 0 0 64px; width: 64px; height: 64px; object-fit: cover; }
+.lib__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; .display { font-size: 16px; } }
+.plus {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid t.$line-strong;
+  background: none;
+  font: t.$weight-light 18px t.$font-body;
+  color: t.$ink;
+  cursor: pointer;
+  &:hover { background: t.$ink; color: t.$bone; }
+}
+
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: t.$touch-target;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: t.$weight-light 14px t.$font-body;
+  color: t.$ink;
+  cursor: pointer;
+}
+.swatch__chip { width: 36px; height: 36px; border: 1px solid t.$line; }
+.custom { display: flex; align-items: center; justify-content: space-between; gap: 12px; label { display: flex; align-items: center; gap: 10px; } }
+
+.btn--small { min-height: t.$touch-target; padding: 0 20px; }
+
+// ── Board ───────────────────────────────────────────────────────────────────
+.canvas {
+  flex: 999 1 560px;
+  min-width: 0;
+  overflow: auto;
+  padding: 48px 24px;
+  background: #e4dfd6;
+  @media (max-width: 600px) { padding: 24px 12px; }
+}
+.board { position: relative; margin: 0 auto; touch-action: none; }
+.board__empty { position: absolute; top: 40px; left: 40px; max-width: 360px; line-height: 1.7; }
+
+.item {
+  position: absolute;
+  box-sizing: border-box;
+  transform: rotate(var(--rot, 0deg)); // turned with the ↻ handle (turns around its middle)
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 20px 40px -18px rgba(20, 18, 15, 0.35);
+  &:active { cursor: grabbing; }
+  &:focus-visible { outline: 2px solid t.$ink; outline-offset: 2px; }
+  &.is-selected { outline: 1px solid t.$ink; }
+
+  &--furniture, &--color {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f7f5f1;
+  }
+  &--color { padding: 16px; gap: 12px; }
+  &--note { padding: 20px; background: t.$ink; color: t.$bone; overflow: hidden; }
+  &--image { overflow: hidden; }
+  // When selected, the buttons above and the handles below must not be cut off
+  &.is-selected { overflow: visible; }
+}
+.item__img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: cover; }
+.item__caption { display: flex; flex-direction: column; gap: 3px; .display { font-size: 16px; line-height: 1.15; } }
+.item__fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.item__credit {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  right: 14px;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(236, 232, 225, 0.75);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+// Mirrored: only the picture flips, never the text
+.item.is-flipped :is(.item__img, .item__fill, .item__cutout) { transform: scaleX(-1); }
+.item__chip { flex: 1 1 auto; min-height: 30px; }
+.item__note { margin-top: 10px; font-size: 17px; line-height: 1.4; }
+
+.item__tools {
+  position: absolute;
+  left: 50%;
+  top: -52px;
+  transform: translateX(-50%) rotate(calc(-1 * var(--rot, 0deg))); // the buttons always stay straight
+  display: flex;
+  background: t.$night;
+  z-index: 1;
+}
+.mini {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: t.$bone;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.item__resize {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  background: #f7f5f1;
+  border: 1px solid t.$ink;
+  cursor: nwse-resize;
+}
+// Round handle under the item: drag it around to turn the piece
+.item__rotate {
+  position: absolute;
+  left: 50%;
+  bottom: -46px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: t.$night;
+  color: t.$bone;
+  font-size: 15px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 4px 14px rgba(20, 18, 15, 0.3);
+
+  // a thin line joining it to the item
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 1px;
+    height: 16px;
+    background: t.$ink;
+  }
+
+  &:active { cursor: grabbing; }
+}
+
+// ── Budget ──────────────────────────────────────────────────────────────────
+.money {
+  flex: 1 1 300px;
+  max-width: 340px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  border-left: 1px solid t.$line;
+  @media (max-width: 700px) { max-width: none; border-left: 0; padding-inline: t.$gutter-phone; }
+}
+.money__row { display: flex; justify-content: space-between; align-items: center; }
+.money__big { display: flex; flex-direction: column; gap: 6px; .display { font-size: 48px; line-height: 0.95; } }
+.link {
+  min-height: t.$touch-target;
+  border: 0;
+  background: none;
+  font: t.$weight-light 13px t.$font-body;
+  color: t.$text-body;
+  text-decoration: underline;
+  cursor: pointer;
+  &--caps { font: t.$weight-regular 10px t.$font-body; letter-spacing: 0.28em; text-transform: uppercase; text-decoration: none; color: t.$ink; }
+}
+
+.inline { display: flex; gap: 12px; align-items: flex-end; .field { flex: 1; } &--col { flex-direction: column; align-items: stretch; } }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 32px; }
+
+.split { display: flex; height: 4px; background: t.$line; }
+.split__spent { background: t.$ink; }
+.split__board { background: #8d8170; }
+
+.sums {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+}
+.sums__left { padding-top: 14px; border-top: 1px solid t.$line; .display { font-size: 22px; } &.is-over { color: t.$danger; } }
+.key { display: flex; align-items: center; gap: 10px; }
+.key__dot { width: 8px; height: 8px; &--spent { background: t.$ink; } &--board { background: #8d8170; } }
+
+.expenses { display: flex; flex-direction: column; }
+.expense {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid t.$line;
+  font-size: 14px;
+}
+.expense__text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.expense__x { width: 32px; height: 32px; border: 0; background: none; font-size: 18px; color: t.$text-muted; cursor: pointer; }
+
+.missing { padding: 160px t.$gutter-phone; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; max-width: t.$container-max; margin: 0 auto; h1 { font-size: 56px; } }

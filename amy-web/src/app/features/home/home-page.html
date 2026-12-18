@@ -1,0 +1,208 @@
+<!-- Hero: the header floats over this picture (chrome: 'overlay' in app.routes.ts) -->
+<section class="hero grain">
+  @if (heroPhoto(); as photo) {
+    <img class="hero__photo" [src]="photo" alt="" aria-hidden="true" />
+  }
+  <div class="hero__light" aria-hidden="true"></div>
+  <div class="hero__frame" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+  </div>
+
+  <div class="hero__body">
+    <span class="eyebrow hero__in" style="--d: 0.2s">Autumn – Winter 2026</span>
+    <span class="ornament hero__in" style="--d: 0.35s" aria-hidden="true"></span>
+    <h1 class="display hero__title">
+      <span class="hero__line"><span style="--d: 0.45s">The art of living,</span></span>
+      <span class="hero__line"><span class="italic" style="--d: 0.65s">composed.</span></span>
+    </h1>
+    <p class="hero__lead hero__in" style="--d: 1s">
+      Furniture from independent ateliers, the eye of leading interior designers, and a studio to compose every room.
+    </p>
+    <div class="hero__actions hero__in" style="--d: 1.15s">
+      <a class="btn btn--light" routerLink="/shop">Discover the collection</a>
+      <a class="btn btn--outline-light" routerLink="/designers">Meet the designers</a>
+    </div>
+  </div>
+
+  <div class="hero__foot hero__in" style="--d: 1.4s">
+    <span>N° 01 — The Quiet Collection</span>
+    <a class="hero__scroll" href="#maison" aria-label="Scroll to the next section"><span>Scroll</span><i aria-hidden="true"></i></a>
+    <span class="hero__foot-end">Furniture · Interiors · Studio</span>
+  </div>
+</section>
+
+<!-- Statement -->
+<section class="light" id="maison">
+  <div class="statement">
+    <span class="ornament" appReveal aria-hidden="true"></span>
+    <span class="cap muted" appReveal [revealDelay]="0.1">Amy — Est. 2026</span>
+    <p class="display statement__text" appReveal [revealDelay]="0.2">
+      A home is never bought in one afternoon. It is <span class="italic gold">gathered</span> — piece by piece, room by room —
+      with the people who make it.
+    </p>
+    <span class="statement__rule" appReveal [revealDelay]="0.4" aria-hidden="true"></span>
+  </div>
+</section>
+
+<!-- Three ways in -->
+<section class="light">
+  <div class="ways">
+    @for (w of ways(); track w.n; let i = $index) {
+      <a class="way zoom" [routerLink]="w.link" appReveal [revealDelay]="i * 0.15">
+        <div class="img arch framed way__img">
+          @if (w.photo) {
+            <img class="photo zoom__img fill" [src]="w.photo" alt="" loading="lazy" />
+          } @else {
+            <div class="mood mood--{{ w.mood }} zoom__img fill"></div>
+          }
+        </div>
+        <div class="way__body">
+          <span class="display way__n">{{ w.n }}</span>
+          <div class="way__text">
+            <h2 class="display">{{ w.title }}</h2>
+            <p>{{ w.text }}</p>
+            <span class="line">{{ w.cta }}</span>
+          </div>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- Piece of the season: the most precious piece in the shop -->
+@if (season(); as p) {
+  <section class="dark season grain">
+    <a class="img framed season__img zoom" [routerLink]="['/shop', p._id]">
+      <img class="photo fill season__photo" [src]="p.imageUrls[0]" [alt]="p.name" loading="lazy" />
+    </a>
+    <div class="season__body">
+      <span class="eyebrow" appReveal>Piece of the season</span>
+      <div class="season__info">
+        <span class="display season__edition" aria-hidden="true">01</span>
+        <h2 class="display season__title" appReveal>{{ p.name }}</h2>
+        <p appReveal [revealDelay]="0.15">{{ p.description }}</p>
+        <dl class="season__facts" appReveal [revealDelay]="0.3">
+          <div><dt class="cap">Atelier</dt><dd>{{ atelierName(p) }}</dd></div>
+          <div><dt class="cap">Price</dt><dd>{{ price(p.priceCents, p.currency) }}</dd></div>
+          @if (p.material) {
+            <div><dt class="cap">Material</dt><dd>{{ p.material }}</dd></div>
+          }
+        </dl>
+      </div>
+      <a class="btn btn--outline-light season__cta" [routerLink]="['/shop', p._id]" appReveal [revealDelay]="0.4">Discover the piece</a>
+    </div>
+  </section>
+}
+
+<!-- New from the ateliers -->
+<section class="dark dark--ruled grain">
+  <div class="block">
+    <div class="block__head">
+      <div class="block__heading" appReveal>
+        <span class="eyebrow">The collection</span>
+        <h2 class="display block__title">New from<br /><span class="italic">the ateliers</span></h2>
+      </div>
+      <a class="line" routerLink="/shop" appReveal [revealDelay]="0.15">View all pieces</a>
+    </div>
+    <div class="pieces">
+      @for (p of pieces(); track p._id; let i = $index) {
+        <a class="piece zoom" [routerLink]="['/shop', p._id]" appReveal [revealDelay]="i * 0.12">
+          <div class="img framed piece__img">
+            <img class="photo zoom__img fill" [src]="p.imageUrls[0]" [alt]="p.name" loading="lazy" />
+            <span class="piece__no">0{{ i + 1 }}</span>
+          </div>
+          <div class="piece__row">
+            <span class="display piece__name">{{ p.name }}</span>
+            <span class="piece__price">{{ price(p.priceCents, p.currency) }}</span>
+          </div>
+          <span class="cap piece__atelier">{{ atelierName(p) }}</span>
+        </a>
+      } @empty {
+        <p class="pieces__empty">The first pieces from the ateliers arrive soon.</p>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- The ateliers' names, sliding slowly (written twice so the loop never shows a gap) -->
+@if (ateliers().length) {
+<section class="dark marquee-wrap" aria-label="Our ateliers">
+  <div class="marquee">
+    @for (round of [0, 1]; track round) {
+      <div class="marquee__set" [attr.aria-hidden]="round === 1 ? 'true' : null">
+        @for (name of ateliers(); track name) {
+          <span class="marquee__name">{{ name }}</span>
+          <span class="marquee__star" aria-hidden="true">✦</span>
+        }
+      </div>
+    }
+  </div>
+</section>
+}
+
+<!-- A designer's word -->
+@if (featured(); as d) {
+  <section class="light">
+    <div class="quote">
+      <a class="img arch framed framed--dark quote__img zoom" [routerLink]="['/designers', d.id]" appReveal>
+        <img class="photo zoom__img fill" [src]="d.photo" [alt]="d.name" loading="lazy" />
+      </a>
+      <div class="quote__body">
+        <span class="eyebrow eyebrow--deep" appReveal>The designers</span>
+        <span class="display quote__mark" aria-hidden="true">“</span>
+        <blockquote class="display italic quote__text" appReveal [revealDelay]="0.1">{{ d.words }}</blockquote>
+        <div class="quote__who" appReveal [revealDelay]="0.2">
+          <span class="quote__rule" aria-hidden="true"></span>
+          <div>
+            <span>{{ d.name }}</span>
+            <span class="cap muted">{{ d.line }}</span>
+          </div>
+        </div>
+        <a class="line" routerLink="/designers" appReveal [revealDelay]="0.3">Meet our designers</a>
+      </div>
+    </div>
+  </section>
+}
+
+<!-- Rooms to return to: designers' real projects -->
+@if (rooms().length) {
+<section class="light">
+  <div class="block block--light">
+    <div class="block__head">
+      <div class="block__heading" appReveal>
+        <span class="eyebrow eyebrow--deep">The journal</span>
+        <h2 class="display block__title">Rooms to<br /><span class="italic">return to</span></h2>
+      </div>
+      <a class="line" routerLink="/designers" appReveal [revealDelay]="0.15">All designers</a>
+    </div>
+    <div class="rooms">
+      @for (r of rooms(); track r.image; let i = $index) {
+        <a class="room zoom" [class.room--big]="i === 0" [routerLink]="['/designers', r.designerId]" appReveal [revealDelay]="i * 0.15">
+          <div class="img framed room__img">
+            <img class="photo zoom__img fill" [src]="r.image" [alt]="r.title" loading="lazy" />
+            <span class="credit">By {{ r.designer }}</span>
+          </div>
+          @if (r.caption) {
+            <span class="cap muted">{{ r.caption }}</span>
+          }
+          <span class="display room__name">{{ r.title }}</span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- Closing invitation -->
+<section class="dark invite grain">
+  <div class="invite__frame">
+    <span class="eyebrow" appReveal>By appointment</span>
+    <span class="ornament" appReveal [revealDelay]="0.1" aria-hidden="true"></span>
+    <h2 class="display invite__title" appReveal [revealDelay]="0.15">Begin your <span class="italic">interior.</span></h2>
+    <p appReveal [revealDelay]="0.25">Meet a designer at home or online, or start composing your first room in the Studio — at your own pace.</p>
+    <div class="invite__actions" appReveal [revealDelay]="0.35">
+      <a class="btn btn--light" routerLink="/designers">Book a consultation</a>
+      <a class="btn btn--outline-light" routerLink="/studio">Open the Studio</a>
+    </div>
+  </div>
+</section>

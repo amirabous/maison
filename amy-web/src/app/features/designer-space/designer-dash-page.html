@@ -1,0 +1,91 @@
+<!-- DesignerDash mockup -->
+<app-space-shell title="Designer studio" [links]="links()">
+  <div class="head">
+    <div class="head__titles">
+      <span class="label">{{ today | date: 'EEEE d MMMM' }}</span>
+      <h1 class="display title">{{ greeting() }}, <span class="italic">{{ firstName() }}</span></h1>
+    </div>
+    @if (user(); as u) {
+      <a class="b b--ghost" [routerLink]="['/designers', u.id]">View public profile</a>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="notice notice--error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="kpis">
+    @for (k of kpis(); track k.label) {
+      <div class="kpi" [class.kpi--alert]="k.alert">
+        <span class="label">{{ k.label }}</span>
+        <span class="display kpi__value">{{ k.value }}</span>
+        <span class="kpi__note">{{ k.note }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="cols">
+    <section class="section">
+      <div class="section__head">
+        <h2 class="display subtitle">New <span class="italic">requests</span></h2>
+        <a class="link" routerLink="/designer/requests">All requests</a>
+      </div>
+      @for (r of requests().slice(0, 3); track r._id) {
+        <article class="card">
+          <div class="request">
+            <span class="display request__name">{{ r.client.name }}</span>
+            <span class="small">{{ subject(r) }}</span>
+            <span class="small muted">Asks for {{ r.startsAt | date: 'd MMM, HH:mm' }} · {{ r.mode === 'video' ? 'video call' : 'at home' }}</span>
+          </div>
+          <div class="head__buttons">
+            <button type="button" class="b b--ghost" (click)="answer(r, 'decline')" [disabled]="busy() === r._id">Decline</button>
+            <button type="button" class="b" (click)="answer(r, 'accept')" [disabled]="busy() === r._id">Accept</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">{{ loading() ? 'Loading…' : 'No new request. When a client books you, it appears here.' }}</p>
+      }
+    </section>
+
+    <section class="section">
+      <h2 class="display subtitle">This <span class="italic">week</span></h2>
+      @for (a of week(); track a._id) {
+        <div class="agenda">
+          <div class="agenda__when">
+            <span class="label">{{ a.startsAt | date: 'EEE d' }}</span>
+            <span class="display agenda__time">{{ a.startsAt | date: 'HH:mm' }}</span>
+          </div>
+          <div class="agenda__who"><span>{{ a.client.name }}</span><span class="small muted">{{ where(a) }}</span></div>
+        </div>
+      } @empty {
+        <p class="empty">{{ loading() ? 'Loading…' : 'No confirmed consultation in the next seven days.' }}</p>
+      }
+    </section>
+  </div>
+
+  <section class="section">
+    <h2 class="display subtitle">Client <span class="italic">projects</span></h2>
+    @if (projects().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Project</th><th>Client</th><th>Budget</th><th>Board</th><th>Last change</th><th></th></tr></thead>
+          <tbody>
+            @for (p of projects(); track p._id) {
+              @let r = row(p);
+              <tr>
+                <td><span class="thumb mood mood--{{ r.mood }}"></span>{{ p.name }}</td>
+                <td>{{ client(p) }}</td>
+                <td>{{ r.budget }}</td>
+                <td>{{ r.pieces }}</td>
+                <td>{{ r.edited }}</td>
+                <td><a class="link" [routerLink]="['/studio', p._id]">Open</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">{{ loading() ? 'Loading…' : 'When a client links a project to a consultation you accept, you can follow their board here.' }}</p>
+    }
+  </section>
+</app-space-shell>

@@ -1,0 +1,119 @@
+<div class="pending">
+  <header class="pending__header">
+    <a routerLink="/" class="display pending__logo">AMY</a>
+    <div class="pending__tools">
+      <app-bell class="caption pending__bell" />
+      <button type="button" class="caption pending__signout" (click)="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  @if (user(); as u) {
+    <main class="pending__main">
+      <div class="pending__intro">
+        <span class="caption pending__caption">{{ kind() }} application · received {{ u.createdAt | date: 'd MMMM' }}</span>
+        @if (rejected()) {
+          <h1 class="display pending__title">Not this time, <span class="italic">{{ firstName() }}.</span></h1>
+          <p class="pending__text">
+            Our team could not approve your application yet. Update your profile or your documents, then send it again —
+            we read every new application.
+          </p>
+        } @else {
+          <h1 class="display pending__title">Thank you, <span class="italic">{{ firstName() }}.</span><br />We are reading.</h1>
+          <p class="pending__text">
+            Every designer and atelier on Amy is checked by a person. Send us your proof below; the review usually takes two
+            to three working days. Your profile stays private until you are approved.
+          </p>
+        }
+        <div class="pending__actions">
+          <a class="btn btn--light" routerLink="/account">Complete my profile</a>
+          <a class="btn btn--outline-light" routerLink="/">Browse Amy</a>
+        </div>
+      </div>
+
+      <ol class="pending__steps">
+        @for (step of steps(); track step.title) {
+          <li [attr.data-state]="step.state">
+            <span class="pending__dot" aria-hidden="true"></span>
+            <div>
+              <span class="pending__step-title">{{ step.title }}</span>
+              <span class="pending__step-note">{{ step.note }}</span>
+            </div>
+          </li>
+        }
+      </ol>
+    </main>
+
+    <!-- The proof: ID, business registration, photos of work -->
+    <section class="proof" aria-labelledby="proof-title">
+      <div class="proof__intro">
+        <span class="caption pending__caption">Verification</span>
+        <h2 id="proof-title" class="display proof__title">Your <span class="italic">proof</span></h2>
+        <p class="pending__text">Only our team can see these files. PDF or photos, up to 8 MB each.</p>
+        <ul class="proof__needed">
+          @for (n of needed(); track n.kind) {
+            <li [class.is-ok]="n.ok"><span aria-hidden="true">{{ n.ok ? '✓' : '○' }}</span> {{ n.label }}<span class="visually-hidden">: {{ n.ok ? 'added' : 'missing' }}</span></li>
+          }
+        </ul>
+      </div>
+
+      <div class="proof__work">
+        @if (rejected() && u.rejectionReason) {
+          <div class="proof__note">
+            <span class="caption">Our note</span>
+            <p>{{ u.rejectionReason }}</p>
+          </div>
+        }
+        @if (infoRequest(); as ask) {
+          <div class="proof__note proof__note--ask" role="status">
+            <span class="caption">We need a little more · {{ u.verification?.infoRequestedAt | date: 'd MMMM' }}</span>
+            <p>{{ ask }}</p>
+          </div>
+        }
+
+        <div class="proof__add">
+          <label class="field">
+            <span class="caption pending__caption">What is it?</span>
+            <select class="proof__input" [value]="chosenKind()" (change)="chosenKind.set($any($event.target).value)">
+              @for (k of kinds; track k.value) { <option [value]="k.value">{{ k.label }} — {{ k.hint }}</option> }
+            </select>
+          </label>
+          <label class="btn btn--light proof__file" [class.is-busy]="busy()">
+            {{ busy() ? 'Sending…' : 'Choose a file' }}
+            <input #picker type="file" class="visually-hidden" [accept]="accept" [disabled]="busy()" (change)="add(picker)" />
+          </label>
+        </div>
+
+        <ul class="proof__list">
+          @for (d of documents(); track d._id) {
+            <li>
+              <span class="proof__doc"><span>{{ d.name }}</span><span class="pending__step-note">{{ kindLabel(d.kind) }} · {{ size(d.size) }} · {{ d.uploadedAt | date: 'd MMM' }}</span></span>
+              <button type="button" class="proof__link" (click)="open(d)">Open</button>
+              <button type="button" class="proof__link" [disabled]="busy()" (click)="remove(d)">Remove</button>
+            </li>
+          } @empty {
+            <li class="pending__step-note">No documents yet.</li>
+          }
+        </ul>
+
+        <label class="field">
+          <span class="caption pending__caption">A word for our team (optional)</span>
+          <textarea class="proof__input proof__textarea" rows="3" maxlength="1000" [value]="message()" (input)="message.set($any($event.target).value)"
+                    placeholder="Here is my registration, and three recent projects."></textarea>
+        </label>
+
+        @if (notice(); as n) {
+          <p class="proof__notice" [class.is-error]="!n.ok" role="status">{{ n.text }}</p>
+        }
+
+        <div class="pending__actions">
+          <button type="button" class="btn btn--light" [disabled]="busy() || !documents().length" (click)="submit()">
+            {{ submittedAt() && !infoRequest() ? 'Send again' : 'Send for review' }}
+          </button>
+          @if (submittedAt() && !infoRequest()) {
+            <span class="pending__step-note">Sent on {{ submittedAt() | date: 'd MMMM, HH:mm' }}</span>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</div>

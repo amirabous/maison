@@ -1,0 +1,532 @@
+// The front page. Same palette as everywhere (bone, ink, night + the gold accent),
+// dressed up with frames, arches, gold numerals and slow reveals.
+@use 'tokens' as t;
+
+$pad: t.$gutter-desktop;
+
+a:not(.btn) { text-decoration: none; color: inherit; }
+
+.cap {
+  font-size: 11px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.gold { color: t.$gold; }
+.eyebrow--deep { color: #9a7a52; } // the gold, a little deeper so it reads on the light background
+
+.light { background: t.$bone; color: t.$ink; }
+.dark { background: t.$night; color: t.$bone; }
+.dark--ruled { border-top: 1px solid rgba(236, 232, 225, 0.1); }
+
+// Sections with grain: keep their content above the grain layer
+:where(.grain) > :where(*) { position: relative; z-index: 2; }
+
+// A "photo" placeholder: the picture fills the box, the credit sits bottom-left
+.img { position: relative; overflow: hidden; }
+.fill { position: absolute; inset: 0; }
+
+.credit {
+  position: absolute;
+  z-index: 3;
+  left: 28px;
+  bottom: 24px;
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(236, 232, 225, 0.55);
+
+  &--dark { color: rgba(20, 18, 15, 0.5); }
+}
+
+.arch .credit { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.arch.framed::before { border-radius: 999px 999px 0 0; }
+.framed--dark::before { border-color: rgba(20, 18, 15, 0.22); }
+
+// ── Hero ─────────────────────────────────────────────────────────────────────
+.hero {
+  position: relative;
+  min-height: max(720px, 100svh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: t.$bone;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(120, 92, 64, 0.5), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #2e2822 0%, #1b1814 60%, #0e0d0c 100%);
+}
+
+// The warm lamp light, drifting very slowly
+.hero__light {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 32% 40% at 62% 34%, rgba(255, 224, 178, 0.42), rgba(255, 224, 178, 0) 70%),
+    radial-gradient(ellipse 22% 30% at 30% 60%, rgba(201, 167, 122, 0.16), rgba(0, 0, 0, 0) 70%);
+  animation: drift 22s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@keyframes drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+
+// Fine gold frame around the picture, with small corner squares
+.hero__frame {
+  position: absolute;
+  inset: 128px 20px 20px;
+  border: 1px solid t.$gold-faint;
+  pointer-events: none;
+
+  @include t.tablet-up { inset: 140px 32px 32px; }
+
+  i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: 1px solid t.$gold-soft;
+    background: t.$night;
+  }
+
+  i:nth-child(1) { top: -5px; left: -5px; }
+  i:nth-child(2) { top: -5px; right: -5px; }
+  i:nth-child(3) { bottom: -5px; left: -5px; }
+  i:nth-child(4) { bottom: -5px; right: -5px; }
+}
+
+.hero__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 190px 36px 40px;
+
+  @include t.tablet-up { padding-inline: 96px; }
+}
+
+.hero__title {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(54px, 9vw, 150px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+// Each line slides up from behind an invisible mask
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.08em 0.1em;
+
+  > span {
+    display: inline-block;
+    animation: rise 1.4s t.$ease-lux both;
+    animation-delay: var(--d, 0s);
+  }
+}
+
+.hero__in {
+  animation: fade 1.4s t.$ease-lux both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__line > span,
+  .hero__in { animation: none; }
+}
+
+.hero__lead {
+  max-width: 460px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: rgba(236, 232, 225, 0.78);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.hero__foot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  padding: 0 52px 56px;
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(236, 232, 225, 0.55);
+
+  > span:first-child { justify-self: start; text-align: left; }
+  .hero__foot-end { justify-self: end; text-align: right; }
+
+  @media (max-width: 767px) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding-inline: t.$gutter-phone;
+    > span { display: none; }
+  }
+}
+
+.hero__scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: t.$gold;
+
+  i {
+    position: relative;
+    width: 1px;
+    height: 56px;
+    overflow: hidden;
+    background: t.$gold-faint;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: t.$gold;
+      animation: drop 2.4s t.$ease-lux infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) { i::after { animation: none; } }
+}
+
+@keyframes drop {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+
+// ── Statement ────────────────────────────────────────────────────────────────
+.statement {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 176px t.$gutter-phone 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  text-align: center;
+
+  @include t.tablet-up { padding-inline: $pad; }
+}
+
+.statement__text { font-size: clamp(32px, 3.8vw, 60px); line-height: 1.2; max-width: 1080px; letter-spacing: -0.015em; }
+.statement__rule { width: 1px; height: 112px; background: linear-gradient(t.$ink, rgba(20, 18, 15, 0)); }
+
+// ── Three ways ───────────────────────────────────────────────────────────────
+.ways {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding: 0 t.$gutter-phone 176px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: flex-start;
+
+  @include t.tablet-up { padding-inline: $pad; }
+}
+
+.way {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+
+  // the staggered heights of the mockup (only when the three sit side by side)
+  @include t.desktop-up {
+    &:nth-child(2) { margin-top: 120px; }
+    &:nth-child(3) { margin-top: 40px; }
+  }
+}
+
+.way__img { height: clamp(440px, 46vw, 640px); }
+.way__body { display: flex; gap: 24px; align-items: baseline; }
+.way__n { min-width: 48px; font-size: 44px; line-height: 1; color: t.$gold; }
+
+.way__text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(20, 18, 15, 0.14);
+
+  h2 { font-size: 40px; }
+  p { font-size: 15px; line-height: 1.8; color: t.$text-body; max-width: 340px; }
+}
+
+// ── Piece of the season ──────────────────────────────────────────────────────
+.season { display: flex; flex-wrap: wrap; align-items: stretch; }
+.season__img { flex: 3 1 560px; min-height: clamp(520px, 62vw, 900px); }
+.season__img.framed::before { inset: 28px; }
+.season__photo { animation: drift 26s ease-in-out infinite alternate; @media (prefers-reduced-motion: reduce) { animation: none; } }
+
+.season__body {
+  flex: 2 1 380px;
+  padding: 112px t.$gutter-phone;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 64px;
+
+  @include t.tablet-up { padding-inline: 72px; }
+}
+
+.season__info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  p { font-size: 15px; line-height: 1.85; color: rgba(236, 232, 225, 0.75); max-width: 380px; }
+}
+
+// The edition number, huge and outlined, behind the title
+.season__edition {
+  position: absolute;
+  top: -0.42em;
+  right: 0;
+  z-index: -1;
+  font-size: clamp(160px, 16vw, 260px);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px t.$gold-faint;
+  pointer-events: none;
+}
+
+.season__title { font-size: clamp(60px, 6.4vw, 96px); line-height: 0.95; }
+
+.season__facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 48px;
+  margin: 0;
+  padding-top: 28px;
+  border-top: 1px solid t.$gold-faint;
+
+  div { display: flex; flex-direction: column; gap: 10px; }
+  dt { font-size: 10px; color: t.$gold; }
+  dd { margin: 0; font-family: t.$font-display; font-size: 20px; }
+
+  @media (max-width: 480px) { gap: 24px; }
+}
+
+.season__cta { align-self: flex-start; }
+
+// ── Lists of pieces / rooms ──────────────────────────────────────────────────
+.block {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding: 136px t.$gutter-phone;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+
+  @include t.tablet-up { padding-inline: $pad; }
+
+  &--light { padding-top: 0; padding-bottom: 176px; }
+}
+
+.block__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.block__heading { display: flex; flex-direction: column; gap: 20px; }
+.block__title { font-size: clamp(44px, 5vw, 72px); line-height: 0.98; }
+
+.pieces { display: flex; flex-wrap: wrap; gap: 28px; }
+.piece { flex: 1 1 260px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.piece__img { height: 460px; }
+
+.piece__no {
+  position: absolute;
+  z-index: 3;
+  top: 28px;
+  left: 28px;
+  font-family: t.$font-display;
+  font-style: italic;
+  font-size: 18px;
+  color: t.$gold;
+}
+
+.piece__row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.piece__name { font-size: 24px; }
+.piece__price { font-size: 13px; letter-spacing: 0.06em; color: t.$gold; white-space: nowrap; }
+.piece__atelier { font-size: 10px; color: rgba(236, 232, 225, 0.5); margin-top: -8px; }
+
+// The ateliers' names, sliding slowly
+.marquee-wrap { overflow: hidden; padding: 64px 0; border-block: 1px solid t.$gold-faint; }
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: slide 48s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+.marquee__set { display: flex; align-items: center; }
+
+.marquee__name {
+  padding: 0 0.5em;
+  font-family: t.$font-display;
+  font-style: italic;
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 232, 225, 0.5);
+  transition: color 0.6s;
+
+  &:hover { color: t.$bone; }
+}
+
+.marquee__star { padding: 0 0.5em; font-size: 22px; color: t.$gold; }
+
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+// ── Designer quote ───────────────────────────────────────────────────────────
+.quote {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding: 176px t.$gutter-phone;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 112px;
+  align-items: center;
+
+  @include t.tablet-up { padding-inline: $pad; }
+  @media (max-width: 600px) { padding-block: 96px; gap: 48px; }
+}
+
+.quote__img { flex: 1 1 420px; max-width: 560px; height: clamp(480px, 52vw, 760px); }
+.quote__body { position: relative; flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+
+.quote__mark {
+  display: block;
+  height: 96px;
+  margin-bottom: -40px;
+  font-size: 260px;
+  line-height: 0.85;
+  color: t.$gold;
+  opacity: 0.85;
+}
+
+.quote__text { margin: 0; font-size: clamp(36px, 3.6vw, 58px); line-height: 1.15; }
+
+.quote__who {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  div { display: flex; flex-direction: column; gap: 6px; }
+  span:first-child { font-size: 15px; font-weight: t.$weight-regular; }
+  .cap { font-size: 10px; }
+}
+
+.quote__rule { width: 48px; height: 1px; background: t.$gold; }
+
+// ── Rooms ────────────────────────────────────────────────────────────────────
+.rooms { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; }
+.room { flex: 2 1 360px; display: flex; flex-direction: column; gap: 18px; min-width: 0; .cap { font-size: 10px; } }
+.room--big { flex: 3 1 520px; }
+.room__img { height: 500px; }
+.room--big .room__img { height: clamp(500px, 46vw, 680px); }
+.room__name { font-size: 32px; }
+
+// ── Closing invitation ───────────────────────────────────────────────────────
+.invite {
+  padding: 120px t.$gutter-phone;
+  background:
+    radial-gradient(ellipse 50% 60% at 50% 0%, rgba(201, 167, 122, 0.12), transparent 70%),
+    t.$night;
+
+  @include t.tablet-up { padding: 136px $pad; }
+}
+
+.invite__frame {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 96px t.$space-4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+  border: 1px solid t.$gold-faint;
+  outline: 1px solid rgba(201, 167, 122, 0.1);
+  outline-offset: 10px;
+
+  p { max-width: 480px; font-size: 15px; line-height: 1.85; color: rgba(236, 232, 225, 0.72); }
+}
+
+.invite__title { font-size: clamp(48px, 6vw, 96px); line-height: 1; }
+
+.invite__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 12px; }
+
+@media (max-width: 600px) {
+  .statement { padding-block: 112px 96px; }
+  .ways { padding-bottom: 96px; }
+  .block { padding-block: 88px; }
+  .block--light { padding-top: 0; }
+  .piece__img { height: 380px; }
+  .hero__actions .btn { width: 100%; padding-inline: 12px; letter-spacing: 0.28em; }
+  .invite__frame { padding-block: 64px; }
+}
+
+// ── Real photos (pieces, projects, portraits) ────────────────────────────────
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+// A real room, very dim, behind the hero gradient
+.hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  filter: saturate(0.8);
+  animation: hero-in 2.4s t.$ease-lux both;
+}
+
+@keyframes hero-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 0.22; transform: scale(1); }
+}
+
+.season__img { display: block; }
+.quote__img { display: block; }
+.pieces__empty { color: rgba(236, 232, 225, 0.6); }
+.season__facts dd { white-space: nowrap; }

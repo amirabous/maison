@@ -1,0 +1,196 @@
+// From the Designer mockup.
+@use 'tokens' as t;
+
+@mixin wrap {
+  max-width: t.$container-max;
+  margin: 0 auto;
+  padding-inline: t.$gutter-phone;
+  @include t.tablet-up { padding-inline: t.$gutter-desktop; }
+}
+
+.label {
+  font-size: 10px;
+  font-weight: t.$weight-regular;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: t.$text-muted;
+  a { text-decoration: none; }
+  &--light { color: rgba(236, 232, 225, 0.6); }
+}
+
+// ── Portrait + info ──────────────────────────────────────────────────────────
+.hero { display: flex; flex-wrap: wrap; align-items: stretch; }
+
+.hero__img {
+  position: relative;
+  flex: 1 1 520px;
+  min-height: 880px;
+  img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) { min-height: 520px; }
+  @media (max-width: 600px) { flex-basis: 100%; min-height: 420px; }
+}
+
+.hero__credit {
+  position: absolute;
+  left: 32px;
+  bottom: 28px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(20, 18, 15, 0.5);
+  .is-dark & { color: rgba(236, 232, 225, 0.6); }
+}
+
+.hero__info {
+  flex: 1 1 520px;
+  padding: 96px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 56px;
+  @media (max-width: 600px) { flex-basis: 100%; padding: 48px t.$gutter-phone; gap: 40px; }
+}
+
+.hero__text { display: flex; flex-direction: column; gap: 28px; }
+.hero__name { font-size: clamp(64px, 7vw, 112px); line-height: 0.9; }
+.hero__tagline { font-size: 22px; line-height: 1.4; }
+.hero__bio { max-width: 460px; font-size: 16px; line-height: 1.9; color: t.$text-body; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 32px;
+  padding-top: 32px;
+  border-top: 1px solid t.$line-strong;
+  > div { display: flex; flex-direction: column; gap: 8px; }
+}
+.stats__big { font-size: 32px; }
+.stats__small { font-size: 12px; color: t.$text-muted; }
+
+.hero__bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip { padding: 10px 14px; border: 1px solid t.$line-strong; color: t.$ink; }
+
+.fav {
+  min-height: t.$touch-target;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: t.$weight-light 14px t.$font-body;
+  color: t.$ink;
+  cursor: pointer;
+}
+
+// ── Selected work ────────────────────────────────────────────────────────────
+.work {
+  @include wrap;
+  padding-block: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  @media (max-width: 600px) { padding-block: 80px; }
+}
+.work__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.work__title { font-size: 64px; line-height: 0.95; }
+.work__grid { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+
+.piece {
+  flex: 2 1 360px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &--big { flex: 3 1 520px; }
+  &--offset { margin-top: 160px; }
+  @media (max-width: 900px) { &--offset { margin-top: 0; } }
+
+  figcaption { display: flex; flex-direction: column; gap: 8px; }
+}
+.piece__img { width: 100%; height: 460px; object-fit: cover; .piece--big & { height: 620px; } }
+@media (max-width: 600px) { .piece__img, .piece--big .piece__img { height: 320px; } }
+.piece__line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.piece__title { font-size: 26px; }
+.piece__meta { font-size: 13px; color: t.$text-muted; }
+
+// ── Booking (dark) ───────────────────────────────────────────────────────────
+.book { background: t.$night; color: t.$bone; }
+.book__inner {
+  @include wrap;
+  padding-block: 140px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 96px;
+  align-items: flex-start;
+  @media (max-width: 600px) { padding-block: 80px; gap: 56px; }
+}
+.book__text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 40px; }
+.book__title { font-size: 64px; line-height: 0.95; @media (max-width: 600px) { font-size: 48px; } }
+.book__intro { max-width: 420px; font-size: 15px; line-height: 1.9; color: rgba(236, 232, 225, 0.75); }
+
+.quotes { display: flex; flex-direction: column; border-top: 1px solid rgba(236, 232, 225, 0.15); }
+.quote {
+  margin: 0;
+  padding: 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-bottom: 1px solid rgba(236, 232, 225, 0.15);
+  p { font-size: 22px; line-height: 1.4; }
+}
+
+.book__form {
+  flex: 1 1 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 48px;
+  border: 1px solid rgba(236, 232, 225, 0.18);
+  @media (max-width: 600px) { padding: 28px 20px; }
+}
+.book__only { font-size: 15px; color: rgba(236, 232, 225, 0.75); }
+
+.group { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px; legend { padding-bottom: 14px; } }
+
+.modes { display: flex; gap: 12px; }
+.mode {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  border: 1px solid rgba(236, 232, 225, 0.3);
+  font-size: 14px;
+  cursor: pointer;
+  input { accent-color: t.$bone; }
+  &.is-on { border-color: t.$bone; }
+  &[hidden] { display: none; }
+}
+
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.slot {
+  min-height: 48px;
+  border: 1px solid rgba(236, 232, 225, 0.3);
+  background: transparent;
+  color: t.$bone;
+  font: t.$weight-light 14px t.$font-body;
+  cursor: pointer;
+  &.is-on { border-color: t.$bone; background: t.$bone; color: t.$ink; }
+}
+
+.dfield {
+  min-height: t.$touch-target;
+  border: 0;
+  border-bottom: 1px solid rgba(236, 232, 225, 0.35);
+  background: transparent;
+  font: t.$weight-light 15px t.$font-body;
+  color: t.$bone;
+  color-scheme: dark;
+  option { color: t.$ink; }
+  &--area { height: 96px; padding-top: 12px; resize: vertical; line-height: 1.6; }
+}
+
+.note { font-size: 13px; color: rgba(236, 232, 225, 0.8); &--error { color: #e0a092; } }
+
+.missing { @include wrap; padding-block: 160px; display: flex; flex-direction: column; gap: 24px; h1 { font-size: 56px; } }

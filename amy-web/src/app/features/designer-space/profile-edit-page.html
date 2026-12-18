@@ -1,0 +1,68 @@
+<!-- ProfileEdit mockup -->
+<app-space-shell title="Designer studio" [links]="links()">
+  <form class="section" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="head">
+      <h1 class="display title">Public <span class="italic">profile</span></h1>
+      <div class="head__buttons">
+        @if (user(); as u) {
+          <a class="b b--ghost" [routerLink]="['/designers', u.id]">Preview</a>
+        }
+        <button type="submit" class="b" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save changes' }}</button>
+      </div>
+    </div>
+
+    @if (message(); as m) {
+      <p class="notice" [class.notice--error]="!m.ok" role="status">{{ m.text }}</p>
+    }
+
+    <section class="form-section">
+      <div class="form-section__intro">
+        <h2 class="display">Portrait</h2>
+        <span>Clients see it on your profile and in the list of designers. It is saved as soon as you choose it.</span>
+      </div>
+      <div class="form-section__fields">
+        <app-avatar-editor class="wide" label="Your portrait" hint="A natural photo of you, in good light. JPG, PNG or WebP, up to 8 MB." />
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__intro"><h2 class="display">About you</h2></div>
+      <div class="form-section__fields">
+        <label class="field"><span class="label">Studio name</span><input class="field__input" formControlName="studioName" /></label>
+        <label class="field"><span class="label">City</span><input class="field__input" formControlName="city" /></label>
+        <label class="field wide"><span class="label">One line</span>
+          <input class="field__input" formControlName="tagline" placeholder="Quiet rooms, made of stone, oak and patience." /></label>
+        <label class="field wide"><span class="label">Biography</span>
+          <textarea class="field__input" rows="5" formControlName="bio" maxlength="2000"></textarea></label>
+        <label class="field"><span class="label">Years of practice</span><input class="field__input" formControlName="years" inputmode="numeric" /></label>
+        <label class="field"><span class="label">Languages</span>
+          <input class="field__input" formControlName="languages" placeholder="Arabic, French, English" /></label>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__intro"><h2 class="display">Styles</h2><span>Up to three — clients filter by these.</span></div>
+      <div class="chips">
+        @for (s of styleChoices; track s) {
+          <button type="button" class="chip" [class.is-on]="styles().includes(s)" [attr.aria-pressed]="styles().includes(s)"
+                  [disabled]="!styles().includes(s) && styles().length >= maxStyles" (click)="toggleStyle(s)">{{ s }}</button>
+        }
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="form-section__intro"><h2 class="display">Fees</h2><span>Clients see your hourly rate and the price of each consultation.</span></div>
+      <div class="form-section__fields">
+        <label class="field"><span class="label">Hourly rate (TND)</span><input class="field__input" formControlName="rate" inputmode="numeric" /></label>
+        <label class="field">
+          <span class="label">Formats</span>
+          <select class="field__input" formControlName="formats">
+            <option value="both">At home &amp; video call</option>
+            <option value="video">Video call only</option>
+            <option value="in_person">At home only</option>
+          </select>
+        </label>
+      </div>
+    </section>
+  </form>
+</app-space-shell>

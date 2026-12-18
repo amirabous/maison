@@ -1,0 +1,100 @@
+<!-- Appointments mockup -->
+<div class="page">
+  <app-my-amy-menu />
+
+  <main class="main">
+    <div class="head">
+      <h1 class="display title">Your <span class="italic">appointments</span></h1>
+      @if (client()) {
+        <a class="btn" routerLink="/designers">Book a designer</a>
+      }
+    </div>
+
+    @if (sent) {
+      <p class="ok" role="status">Your request was sent. The designer usually answers within two days — you will be notified.</p>
+    }
+    @if (error()) {
+      <p class="danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (all(); as list) {
+      <section class="group">
+        <h2 class="label">Upcoming</h2>
+        @for (a of upcoming(); track a._id) {
+          <article class="card">
+            <div class="card__date">
+              <span class="label">{{ a.startsAt | date: 'MMM' }}</span>
+              <span class="display card__day">{{ a.startsAt | date: 'd' }}</span>
+              <span class="small muted">{{ a.startsAt | date: 'HH:mm' }}</span>
+            </div>
+            <span class="card__avatar mood mood--{{ mood(a) }}"></span>
+            <div class="card__info">
+              @if (client()) {
+                <a class="display card__name" [routerLink]="['/designers', a.designer._id]">{{ a.designer.name }}</a>
+              } @else {
+                <span class="display card__name">{{ a.client.name }}</span>
+              }
+              <span class="card__subject">{{ subject(a) }}</span>
+              <span class="small muted">{{ where(a) }}</span>
+              @if (a.designerNote) {
+                <span class="small muted">Note: {{ a.designerNote }}</span>
+              }
+            </div>
+            <div class="card__side">
+              <span class="label status" [attr.data-status]="a.status">{{ label(a) }}</span>
+              @if (client()) {
+                <div class="card__actions">
+                  <button type="button" class="label link-btn" (click)="cancel(a)" [disabled]="busy() === a._id">
+                    {{ busy() === a._id ? 'Cancelling…' : 'Cancel' }}
+                  </button>
+                  @if (a.project) {
+                    <a class="label action" [routerLink]="['/studio', a.project._id]">Open project</a>
+                  } @else {
+                    <a class="label action" [routerLink]="['/designers', a.designer._id]">View designer</a>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        } @empty {
+          <p class="muted">No appointment planned.@if (client()) { <a routerLink="/designers">Find a designer</a>.}</p>
+        }
+      </section>
+
+      @if (past().length) {
+        <section class="group group--past">
+          <h2 class="label">Past</h2>
+          @for (a of past(); track a._id) {
+            <article class="past">
+              <span class="past__date small muted">{{ a.startsAt | date: 'd MMM y' }}</span>
+              <div class="past__info">
+                <span class="display past__name">{{ other(a).name }}</span>
+                <span class="small">{{ subject(a) }}</span>
+              </div>
+              <span class="label status" [attr.data-status]="a.status">{{ label(a) }}</span>
+              @if (client()) {
+                @if (a.status === 'completed') {
+                  @if (reviewed().has(a.designer._id)) {
+                    <span class="small muted past__action">Thank you for your review</span>
+                  } @else {
+                    <button type="button" class="label action past__action" (click)="review(a)">Write a review</button>
+                  }
+                } @else if (a.status === 'declined') {
+                  <a class="label action past__action" routerLink="/designers">Book another</a>
+                } @else {
+                  <span class="past__action"></span>
+                }
+              }
+            </article>
+          }
+        </section>
+      }
+    } @else if (!error()) {
+      <p class="muted" aria-live="polite">Loading your appointments…</p>
+    }
+  </main>
+</div>
+
+@if (reviewing(); as target) {
+  <app-review-dialog [target]="target" (closed)="reviewClosed($event)" />
+}

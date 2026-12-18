@@ -1,0 +1,51 @@
+<dialog #dialog class="review" aria-labelledby="review-title" (cancel)="close()">
+  <form class="review__box" [formGroup]="form" (ngSubmit)="publish()" novalidate>
+    <div class="review__head">
+      <div class="review__who">
+        <span class="review__avatar mood" [class.mood--walnut]="target().type === 'designer'" [class.mood--linen]="target().type === 'product'"></span>
+        <div>
+          <span class="caption muted">{{ target().caption }}</span>
+          <h1 id="review-title" class="display review__name">{{ target().name }}</h1>
+        </div>
+      </div>
+      <button type="button" class="review__close" (click)="close()" aria-label="Close">×</button>
+    </div>
+
+    <fieldset class="review__stars">
+      <legend class="caption muted">Your rating</legend>
+      <div class="stars" (mouseleave)="hover.set(0)">
+        @for (n of stars; track n) {
+          <button type="button" [attr.aria-label]="n + ' of 5'" [attr.aria-pressed]="rating() === n"
+                  [class.is-on]="n <= (hover() || rating())" (click)="rating.set(n)" (mouseenter)="hover.set(n)">★</button>
+        }
+        <span class="display italic stars__word" aria-live="polite">{{ word() }}</span>
+      </div>
+    </fieldset>
+
+    <label class="field">
+      <span class="caption muted">A title</span>
+      <input class="field__input" formControlName="title" placeholder="In a few words" />
+    </label>
+
+    <label class="field review__words">
+      <span class="caption muted">Your words</span>
+      <textarea class="field__input" formControlName="comment" maxlength="1000"
+                placeholder="What did you like? What should others know?"></textarea>
+      <span class="review__count">{{ length() }} / 1 000</span>
+    </label>
+
+    <p class="review__note">
+      Reviews are published under your first name and initial — “{{ publicName() }}”. Only clients who received an order
+      or completed a consultation may review.
+    </p>
+
+    @if (error()) {
+      <p class="auth__alert review__error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="review__buttons">
+      <button type="button" class="btn btn--ghost" (click)="close()">Later</button>
+      <button type="submit" class="btn" [disabled]="busy()">{{ busy() ? 'Publishing…' : 'Publish the review' }}</button>
+    </div>
+  </form>
+</dialog>
